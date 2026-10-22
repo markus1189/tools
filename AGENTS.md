@@ -110,7 +110,7 @@ All tools are registered in `tools.json`:
 Some tools have complex state management or architecture requiring detailed docs:
 
 - **routine-builder.html**: See `docs/routine-builder.md` for state machine, audio system, sets/pyramid progression logic
-- **bedjet-bluetooth-control.html**: See `docs/BEDJET_PROTOCOL.md` for the BLE protocol; the official app's decompiled code wins over other sources
+- **bedjet-bluetooth-control.html**: See `docs/BEDJET_PROTOCOL.md` for the BLE protocol; the official app's decompiled code wins over other sources. Its `bedjet-codec`/`bedjet-sim` scripts are the reference for the native app: after changing them, run `node scripts/gen-fixtures.mjs` and `./gradlew :protocol:test` in `~/repos/projects/jetcommand` (both inside its `nix develop`)
 
 ## Tests
 
