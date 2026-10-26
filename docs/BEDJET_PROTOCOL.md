@@ -191,6 +191,15 @@ rows 14-19: cc cc cc cc 44 44 44 42 21 11 11
 Checks (LULL tests): heat/80/fan 19 → 1 h; heat/75/fan 19 → 2 h; heat/80/fan 0 → 4 h; heat/81/fan 0 → 1 h;
 heat/66/fan 19 → 12 h; cool → 12 h.
 
+## Auto-off timer (`02 hh mm`; OFF `MainFragment.showTimer`, `PickerDialog`)
+
+- Offered in every mode but standby and wait (`Utils.isIdleMode`), so also during a program step; what the unit does
+  to the step then is firmware, not in OFF (unverified).
+- Turbo: a 1–10 min picker, sent as `02 00 mm`.
+- Other modes: hours 0 to `Utils.getMaxRunTime` (the heat cut-off above, else 12), minutes 0–59; picking the top
+  hour forces minutes to 0, so the ceiling is exactly *max*:00. 0:00 is sent unchecked (effect unverified).
+- OFF computes the ceiling from the table and never reads status bytes 11–12.
+
 ## Starting a program
 
 Set the clock (`08 hh mm`, local time; OFF only does this in setup and from the menu), then `01 80+slot`. Watch
