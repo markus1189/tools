@@ -1954,7 +1954,11 @@
                 switch (b[0]) {
                     case 0x01: this._press(b[1]); break;
                     case 0x02:
-                        if (b.length >= 3) s.remainingSeconds = Math.min(b[1] * 60 + b[2], s.maxRuntime) * 60;
+                        if (b.length >= 3) {
+                            s.remainingSeconds = Math.min(b[1] * 60 + b[2], s.maxRuntime) * 60;
+                            // In a program it moves the step's end; the next step keeps its own length.
+                            if (this._run) this._run.left = s.remainingSeconds;
+                        }
                         break;
                     case 0x03:
                         s.target = usesTemp(s.mode) ? Math.min(s.max, Math.max(s.min, b[1])) : b[1];
