@@ -194,8 +194,7 @@ heat/66/fan 19 → 12 h; cool → 12 h.
 ## Auto-off timer (`02 hh mm`; OFF `MainFragment.showTimer`, `PickerDialog`)
 
 - Offered in every mode but standby and wait (`Utils.isIdleMode`), so also during a program step. There it sets the
-  step's remaining time; at its end the next step runs its own full length (observed shortening; extending past the
-  step's planned length unverified).
+  step's remaining time, shorter or longer than planned (observed); at its end the next step runs its own full length.
 - Turbo: a 1–10 min picker, sent as `02 00 mm`.
 - Other modes: hours 0 to `Utils.getMaxRunTime` (the heat cut-off above, else 12), minutes 0–59; picking the top
   hour forces minutes to 0, so the ceiling is exactly *max*:00. 0:00 is sent unchecked (effect unverified).

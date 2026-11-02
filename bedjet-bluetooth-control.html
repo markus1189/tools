@@ -1955,8 +1955,11 @@
                     case 0x01: this._press(b[1]); break;
                     case 0x02:
                         if (b.length >= 3) {
-                            s.remainingSeconds = Math.min(b[1] * 60 + b[2], s.maxRuntime) * 60;
-                            // In a program it moves the step's end; the next step keeps its own length.
+                            // In a program it moves the step's end either way, up to the unit's ceiling;
+                            // the next step keeps its own length.
+                            const cap = !this._run ? s.maxRuntime
+                                : s.mode === Mode.TURBO ? 10 : C.heatHours(s.mode, s.target, s.fan) * 60;
+                            s.remainingSeconds = Math.min(b[1] * 60 + b[2], cap) * 60;
                             if (this._run) this._run.left = s.remainingSeconds;
                         }
                         break;
