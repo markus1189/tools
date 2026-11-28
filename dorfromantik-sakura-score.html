@@ -164,6 +164,7 @@
         .menu-wrap { position: relative; }
 
         .icon-btn.bell-on, .icon-btn.bell-on:hover { color: var(--accent); }
+        .icon-btn.bell-wait { opacity: 0.45; }
         .icon-btn.bell-on .ico, .icon-btn.bell-off .ico { width: 22px; height: 22px; }
 
         .icon-btn {
@@ -1866,6 +1867,8 @@
         let audioCtx = null;
         // Scharf, sobald ein Feld frei wird; läutet dann, bis alle Felder belegt sind
         let bellArmed = false;
+        // Spielbeginn: erst nach den ersten 3 gelegten Aufträgen meldet sich die Glocke
+        const bellReady = () => state.openTasks.length + state.completedTasks.length + state.failedTasks.length >= 3;
         let bellTimer = null;
         const BELL_EVERY_MS = 3000;
 
@@ -2004,8 +2007,8 @@
             $('#menuThemeLabel').textContent = uiState.theme === 'papier' ? 'Nacht-Thema' : 'Papier-Thema';
             const bell = $('#bellBtn');
             bell.innerHTML = ui(uiState.bell);
-            bell.className = `icon-btn ${uiState.bell === 'stumm' ? 'bell-off' : 'bell-on'}`;
-            bell.title = `Glocke bei freiem Auftragsfeld: ${BELL_LABEL[uiState.bell]}`;
+            bell.className = `icon-btn ${uiState.bell === 'stumm' ? 'bell-off' : 'bell-on'}${bellReady() ? '' : ' bell-wait'}`;
+            bell.title = `Glocke bei freiem Auftragsfeld: ${BELL_LABEL[uiState.bell]}${bellReady() ? '' : ' (aktiv ab 3 gelegten Aufträgen)'}`;
             bell.setAttribute('aria-label', `${bell.title} – tippen zum Wechseln`);
         }
 
@@ -2550,7 +2553,7 @@
             if (pulse) pulseTotals();
             // Nach pulseTotals: ein späteres vibrate() ersetzt das laufende Muster
             const free = freeSlots();
-            if (free > lastFree) bellArmed = true;
+            if (free > lastFree && bellReady()) bellArmed = true;
             lastFree = free;
             syncBell();
         }
