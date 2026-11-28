@@ -1864,6 +1864,10 @@
         // ── Glocke: freies Auftragsfeld = Auftragsplättchen ziehen ─
         let lastFree = freeSlots();
         let audioCtx = null;
+        // Scharf, sobald ein Feld frei wird; läutet dann, bis alle Felder belegt sind
+        let bellArmed = false;
+        let bellTimer = null;
+        const BELL_EVERY_MS = 3000;
 
         function chime() {
             try {
@@ -1888,6 +1892,18 @@
         function ringBell() {
             if (uiState.bell === 'ton') chime();
             else if (uiState.bell === 'vibra') { try { navigator.vibrate([250, 120, 250]); } catch { /* egal */ } }
+        }
+
+        function syncBell() {
+            if (freeSlots() <= 0) bellArmed = false;
+            const on = bellArmed && uiState.bell !== 'stumm';
+            if (on && !bellTimer) {
+                ringBell();
+                bellTimer = setInterval(ringBell, BELL_EVERY_MS);
+            } else if (!on && bellTimer) {
+                clearInterval(bellTimer);
+                bellTimer = null;
+            }
         }
 
         // ── Summen ───────────────────────────────────────────────
@@ -2534,8 +2550,9 @@
             if (pulse) pulseTotals();
             // Nach pulseTotals: ein späteres vibrate() ersetzt das laufende Muster
             const free = freeSlots();
-            if (free > lastFree && free > 0) ringBell();
+            if (free > lastFree) bellArmed = true;
             lastFree = free;
+            syncBell();
         }
 
         function setTab(tab) {
@@ -2636,6 +2653,7 @@
             renderUnlocks();
             renderAll();
             lastFree = freeSlots();
+            syncBell();
         }
 
         function handleAction(action, btn) {
@@ -2657,7 +2675,9 @@
                     uiState.bell = BELL_MODES[(BELL_MODES.indexOf(uiState.bell) + 1) % BELL_MODES.length];
                     saveUi();
                     renderHeader();
-                    ringBell();
+                    // Läutet es gerade, übernimmt der Takt den neuen Modus; sonst Hörprobe
+                    if (bellTimer || !bellArmed) ringBell();
+                    syncBell();
                     break;
                 case 'unlock-close': overlay.hidden = true; break;
                 case 'unlock-all': setUnlocks([...ALL_UNLOCK_KEYS]); break;
@@ -2773,6 +2793,7 @@
                     if (!confirm('Blatt wirklich zurücksetzen? Alle Einträge gehen verloren (Freigespieltes bleibt).')) break;
                     state = initialState();
                     lastFree = freeSlots();
+                    bellArmed = false;
                     pickType = null;
                     composerOpen = false;
                     sheetKey = null;

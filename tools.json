@@ -106,7 +106,7 @@
     {
       "id": "dorfromantik-sakura-score",
       "title": "Dorfromantik Sakura Wertung",
-      "description": "Digital score sheet for Dorfromantik: Sakura with swipeable tabs for tasks, marker supply and scoring, a quick-entry sheet that records flag areas one by one (feeding the Sternwarte), a bell (sound, vibration or mute) when a task slot frees up, live campaign-cross progress, night and paper themes, and a persistent campaign unlock list that hides locked scoring rows",
+      "description": "Digital score sheet for Dorfromantik: Sakura with swipeable tabs for tasks, marker supply and scoring, a quick-entry sheet that records flag areas one by one (feeding the Sternwarte), a bell (sound, vibration or mute) that repeats while a task slot is free, live campaign-cross progress, night and paper themes, and a persistent campaign unlock list that hides locked scoring rows",
       "icon": "flower-2",
       "dateAdded": "2026-09-24",
       "dateUpdated": "2026-11-28"
