@@ -156,10 +156,15 @@
             letter-spacing: 0.06em;
         }
 
-        .menu-wrap {
+        .top-actions {
             justify-self: end;
-            position: relative;
+            display: flex;
         }
+
+        .menu-wrap { position: relative; }
+
+        .icon-btn.bell-on, .icon-btn.bell-on:hover { color: var(--accent); }
+        .icon-btn.bell-on .ico, .icon-btn.bell-off .ico { width: 22px; height: 22px; }
 
         .icon-btn {
             width: 44px;
@@ -1385,15 +1390,18 @@
                 <h1 id="title">Wertungskarte</h1>
                 <p class="kicker" id="kicker">Dorfromantik: Sakura</p>
             </div>
-            <div class="menu-wrap">
-                <button class="icon-btn" data-action="menu-toggle" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Mehr Optionen">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
-                </button>
-                <div class="menu-pop" id="menuPop" hidden>
-                    <button data-action="menu-unlocks"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>Freigespielt</button>
-                    <button data-action="menu-share" id="menuShare"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>Teilen</span></button>
-                    <button data-action="menu-copy" id="menuCopy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>Kopieren</span></button>
-                    <button data-action="menu-theme" id="menuTheme"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg><span id="menuThemeLabel">Papier-Thema</span></button>
+            <div class="top-actions">
+                <button class="icon-btn" data-action="bell-cycle" id="bellBtn"></button>
+                <div class="menu-wrap">
+                    <button class="icon-btn" data-action="menu-toggle" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Mehr Optionen">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+                    </button>
+                    <div class="menu-pop" id="menuPop" hidden>
+                        <button data-action="menu-unlocks"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>Freigespielt</button>
+                        <button data-action="menu-share" id="menuShare"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>Teilen</span></button>
+                        <button data-action="menu-copy" id="menuCopy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>Kopieren</span></button>
+                        <button data-action="menu-theme" id="menuTheme"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg><span id="menuThemeLabel">Papier-Thema</span></button>
+                    </div>
                 </div>
             </div>
         </header>
@@ -1574,6 +1582,9 @@
             trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
             fuji: '<path d="M3 19 9.5 8l2.5 2 2.5-2L21 19z"/><path d="m7.6 11.5 1.9 1.5 2.5-1.5 2.5 1.5 1.9-1.5"/>',
             telescope: `<path d="${LINE_ICONS.telescope}"/>`,
+            ton: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21a2 2 0 0 0 4 0"/>',
+            vibra: '<path d="M8 16v-4.5a4 4 0 0 1 8 0V16l1 1.5H7z"/><path d="M10.5 20.5a1.5 1.5 0 0 0 3 0M4.5 8.5q-2 3.5 0 7M19.5 8.5q2 3.5 0 7"/>',
+            stumm: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21a2 2 0 0 0 4 0M4 4l16 16"/>',
         };
         const ui = (name, extra = '') => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"${extra}>${UI[name]}</svg>`;
 
@@ -1718,6 +1729,10 @@
         const typeOn = (t) => isUnlocked(t.unlock);
         const activeFields = (s) => s.fields.filter(fieldOn);
 
+        // Ohne Vibrations-API gibt es den Modus gar nicht erst
+        const BELL_MODES = navigator.vibrate ? ['ton', 'vibra', 'stumm'] : ['ton', 'stumm'];
+        const BELL_LABEL = { ton: 'Ton', vibra: 'Vibration', stumm: 'Stumm' };
+
         // ── Ansicht (pro Gerät) ──────────────────────────────────
         const uiState = (() => {
             const raw = loadJson(UI_KEY) || {};
@@ -1725,6 +1740,7 @@
                 tab: TABS.includes(raw.tab) ? raw.tab : 'auftraege',
                 collapsed: Array.isArray(raw.collapsed) ? raw.collapsed : [],
                 theme: raw.theme === 'papier' ? 'papier' : 'nacht',
+                bell: BELL_MODES.includes(raw.bell) ? raw.bell : 'ton',
             };
         })();
         const saveUi = () => saveJson(UI_KEY, uiState);
@@ -1843,6 +1859,36 @@
 
         // Fujiyama komplett: 4 statt 3 offene Aufträge
         const taskLimit = () => (isUnlocked('fujiyama') && state.fuji ? 4 : 3);
+        const freeSlots = () => taskLimit() - state.openTasks.length;
+
+        // ── Glocke: freies Auftragsfeld = Auftragsplättchen ziehen ─
+        let lastFree = freeSlots();
+        let audioCtx = null;
+
+        function chime() {
+            try {
+                audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+                audioCtx.resume();
+                const t0 = audioCtx.currentTime + 0.02;
+                [[880, 0], [1318.5, 0.16]].forEach(([freq, at]) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.value = freq;
+                    gain.gain.setValueAtTime(0.0001, t0 + at);
+                    gain.gain.exponentialRampToValueAtTime(0.5, t0 + at + 0.01);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + at + 0.9);
+                    osc.connect(gain).connect(audioCtx.destination);
+                    osc.start(t0 + at);
+                    osc.stop(t0 + at + 0.95);
+                });
+            } catch { /* kein Audio – egal */ }
+        }
+
+        function ringBell() {
+            if (uiState.bell === 'ton') chime();
+            else if (uiState.bell === 'vibra') { try { navigator.vibrate([250, 120, 250]); } catch { /* egal */ } }
+        }
 
         // ── Summen ───────────────────────────────────────────────
         function allocateSupply(supply, tally) {
@@ -1940,6 +1986,11 @@
             document.documentElement.dataset.theme = uiState.theme;
             $('meta[name="theme-color"]').content = uiState.theme === 'papier' ? '#F4ECE1' : '#140E11';
             $('#menuThemeLabel').textContent = uiState.theme === 'papier' ? 'Nacht-Thema' : 'Papier-Thema';
+            const bell = $('#bellBtn');
+            bell.innerHTML = ui(uiState.bell);
+            bell.className = `icon-btn ${uiState.bell === 'stumm' ? 'bell-off' : 'bell-on'}`;
+            bell.title = `Glocke bei freiem Auftragsfeld: ${BELL_LABEL[uiState.bell]}`;
+            bell.setAttribute('aria-label', `${bell.title} – tippen zum Wechseln`);
         }
 
         function renderHero() {
@@ -2481,6 +2532,10 @@
             saveState();
             renderAll();
             if (pulse) pulseTotals();
+            // Nach pulseTotals: ein späteres vibrate() ersetzt das laufende Muster
+            const free = freeSlots();
+            if (free > lastFree && free > 0) ringBell();
+            lastFree = free;
         }
 
         function setTab(tab) {
@@ -2580,6 +2635,7 @@
             if (pickType && !typeOn(TYPE_BY_KEY[pickType])) pickType = null;
             renderUnlocks();
             renderAll();
+            lastFree = freeSlots();
         }
 
         function handleAction(action, btn) {
@@ -2596,6 +2652,12 @@
                     uiState.theme = uiState.theme === 'papier' ? 'nacht' : 'papier';
                     saveUi();
                     renderHeader();
+                    break;
+                case 'bell-cycle':
+                    uiState.bell = BELL_MODES[(BELL_MODES.indexOf(uiState.bell) + 1) % BELL_MODES.length];
+                    saveUi();
+                    renderHeader();
+                    ringBell();
                     break;
                 case 'unlock-close': overlay.hidden = true; break;
                 case 'unlock-all': setUnlocks([...ALL_UNLOCK_KEYS]); break;
@@ -2710,6 +2772,7 @@
                 case 'reset':
                     if (!confirm('Blatt wirklich zurücksetzen? Alle Einträge gehen verloren (Freigespieltes bleibt).')) break;
                     state = initialState();
+                    lastFree = freeSlots();
                     pickType = null;
                     composerOpen = false;
                     sheetKey = null;
