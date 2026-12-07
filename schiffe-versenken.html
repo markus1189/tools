@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="description" content="Schiffe versenken für zwei Handys nebeneinander, verbunden per WebRTC (PeerJS), Beitritt per QR-Code.">
+<title>Schiffe versenken</title>
+<style>
+:root{
+  /* layout: one column, status on top, the grid you act on large, the other one small */
+  --sea:#0c2231; --water:#17394f; --line:#0c2231; --ink:#e8eef2; --dim:#8aa3b3;
+  --hull:#d8c690; --hit:#ef4444; --signal:#f97316;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--sea);color:var(--ink);font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px 16px 20px;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+header{width:100%;max-width:440px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h1{margin:0;font-size:15px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+#link{font-size:13px;color:var(--dim)}
+.back{font-size:14px;color:#888;text-decoration:none}
+.back:hover{color:var(--signal)}
+button.b:active{transform:scale(.95)}
+#link.on{color:var(--signal)}
+#status{font-size:26px;font-weight:700;text-align:center;text-wrap:balance;min-height:1.35em}
+#last{font-size:14px;color:var(--dim);min-height:1.35em;text-align:center}
+main{width:100%;max-width:440px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.grid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;width:100%;aspect-ratio:1;background:var(--line);
+  border:2px solid var(--line);border-radius:6px;overflow:hidden}
+.grid.small{width:46%}
+.c{background:var(--water);border:0;padding:0;position:relative;min-width:0}
+.c.ship{background:var(--hull)}
+.c.miss::after,.c.hit::after{content:"";position:absolute;inset:36%;border-radius:50%;background:var(--dim)}
+.c.hit{background:var(--hit)}
+.c.hit::after{inset:30%;background:var(--sea)}
+.c.sunk{background:#7f1d1d}
+.c.sel{outline:3px solid var(--signal);outline-offset:-3px}
+.c.wait{background:var(--signal)}
+.label{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);align-self:flex-start}
+.row{display:flex;gap:10px;width:100%}
+button.b{flex:1;font:inherit;font-weight:700;padding:14px 10px;border-radius:8px;border:2px solid var(--signal);
+  background:var(--signal);color:var(--sea)}
+button.b.ghost{background:transparent;color:var(--signal)}
+button.b:disabled{opacity:.35}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#join{width:100%;display:flex;gap:14px;align-items:center;background:var(--water);border-radius:8px;padding:12px}
+#qr{width:128px;height:128px;background:#fff;border-radius:4px;flex:none;image-rendering:pixelated}
+#join p{margin:0 0 6px;font-size:14px}
+#code{font-size:30px;font-weight:700;letter-spacing:.2em;color:var(--signal)}
+#join form{display:flex;gap:6px}
+#other{width:5.5em;font:inherit;text-transform:uppercase;padding:8px;border-radius:6px;border:1px solid var(--dim);
+  background:var(--sea);color:var(--ink)}
+#join form button{font:inherit;padding:8px 10px;border-radius:6px;border:1px solid var(--dim);background:transparent;color:var(--ink)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><a href="index.html" class="back">&larr; Tools</a><h1>Schiffe versenken</h1><span id="link">suche Gegner …</span></header>
+<div id="status"></div>
+<div id="last"></div>
+<main>
+  <div id="join" hidden>
+    <canvas id="qr" width="128" height="128"></canvas>
+    <div>
+      <p>Gegner scannt den Code oder gibt ihn ein:</p>
+      <div id="code"></div>
+      <p style="margin-top:10px">Oder dem anderen beitreten:</p>
+      <form id="joinform"><input id="other" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE" aria-label="Code des Gegners"><button>Beitreten</button></form>
+    </div>
+  </div>
+  <span class="label" id="l1"></span>
+  <div class="grid" id="g1"></div>
+  <div class="row">
+    <button class="b ghost" id="mix">Neu mischen</button>
+    <button class="b" id="go">Bereit</button>
+    <button class="b" id="fire">Feuer!</button>
+  </div>
+  <span class="label" id="l2">Deine Flotte</span>
+  <div class="grid small" id="g2"></div>
+  <div class="row"><button class="b ghost" id="again">Neues Spiel</button></div>
+</main>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" integrity="sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" integrity="sha384-mZT2gIty7ZDdOGkxfP6joZcYdMW1Jvj9dRlfpTmaJAKKXTqzygtB22k7FLe+KZC1" crossorigin="anonymous"></script>
+<script>
+const N=8, FLEET=[4,3,3,2,2], PRE='schiffe-vsk-', ABC='ABCDEFGHJKLMNPQRSTUVWXYZ';
+const $=id=>document.getElementById(id);
+const k=(x,y)=>x+','+y;
+const cellName=(x,y)=>'ABCDEFGH'[x]+(y+1);
+const rnd=n=>Math.floor(Math.random()*n);
+
+function shuffle(){
+  for(;;){
+    const occ=new Set(), ships=[];
+    for(const len of FLEET){
+      for(let i=0;i<200;i++){
+        const h=Math.random()<.5, x=rnd(h?N-len+1:N), y=rnd(h?N:N-len+1);
+        const cells=[...Array(len)].map((_,j)=>({x:x+(h?j:0),y:y+(h?0:j)}));
+        // ships may not touch, diagonals included
+        if(cells.some(c=>[-1,0,1].some(dx=>[-1,0,1].some(dy=>occ.has(k(c.x+dx,c.y+dy))))))continue;
+        cells.forEach(c=>occ.add(k(c.x,c.y)));ships.push(cells);break;
+      }
+    }
+    if(ships.length===FLEET.length)return ships;
+  }
+}
+function fresh(code,role){
+  return{code,role,phase:'place',ships:shuffle(),inc:{},out:{},sunk:[],meReady:false,oppReady:false,
+    turn:role==='host'?'me':'opp',pending:null,winner:null,last:''};
+}
+function load(code){try{return JSON.parse(localStorage.getItem('sv:'+code))}catch(e){return null}}
+function save(){try{localStorage.setItem('sv:'+S.code,JSON.stringify(S))}catch(e){}}
+
+// A stored game for the code in the URL means this phone already has a role in it
+// (host reload or joiner reload); a code without one makes this phone the joiner.
+let S, sel=null, armed=false;
+{
+  const code=location.hash.slice(1).toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
+  if(code.length===4)S=load(code)||fresh(code,'join');
+  else{
+    S=fresh([...Array(4)].map(()=>ABC[rnd(ABC.length)]).join(''),'host');
+    history.replaceState(null,'','#'+S.code);
+  }
+  save();
+}
+
+// ---------- network ----------
+let peer=null, conn=null, dialAt=0, seen=0;
+const online=()=>!!(conn&&conn.open);
+function send(m){if(online())conn.send(m)}
+function mkPeer(){
+  if(typeof Peer==='undefined')return;
+  const p=peer=S.role==='host'?new Peer(PRE+S.code):new Peer();
+  p.on('open',tick);
+  p.on('connection',c=>{if(S.role==='host')attach(c)});
+  p.on('error',e=>{
+    if(e.type==='peer-unavailable')dialAt=Date.now()-5000;   // host not there yet: redial in ~3s
+    else if(['unavailable-id','network','server-error','socket-error','socket-closed'].includes(e.type))p.destroy();
+  });
+}
+function attach(c){
+  c.on('open',()=>{
+    const old=conn;conn=c;seen=Date.now();
+    if(old&&old!==c)try{old.close()}catch(e){}
+    // resend whatever the other side may have missed while we were apart
+    if(S.meReady)send({t:'ready'});
+    if(S.pending)send({t:'fire',x:S.pending.x,y:S.pending.y});
+    render();
+  });
+  c.on('data',m=>{if(c===conn)onMsg(m)});
+  c.on('close',()=>{if(conn===c){conn=null;render()}});
+  c.on('error',()=>{});
+}
+// One watchdog instead of per-event recovery: phones lock, sockets die silently.
+function tick(){
+  if(online()){
+    if(Date.now()-seen>12000){try{conn.close()}catch(e){}conn=null;render()}
+    else conn.send({t:'ping'});
+    return;
+  }
+  if(!peer||peer.destroyed)return mkPeer();
+  if(peer.disconnected){try{peer.reconnect()}catch(e){}return}
+  if(S.role==='join'&&peer.open&&Date.now()-dialAt>8000){
+    dialAt=Date.now();attach(peer.connect(PRE+S.code,{reliable:true}));
+  }
+}
+setInterval(tick,3000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+
+function onMsg(m){
+  seen=Date.now();
+  if(!m||typeof m!=='object')return;
+  if(m.t==='ready'){
+    S.oppReady=true;
+  }else if(m.t==='fire'){
+    if(S.phase==='place'||!Number.isInteger(m.x)||!Number.isInteger(m.y)||m.x<0||m.y<0||m.x>=N||m.y>=N)return;
+    const key=k(m.x,m.y);
+    const ship=S.ships.find(s=>s.some(c=>c.x===m.x&&c.y===m.y));
+    if(!S.inc[key]){
+      if(S.phase!=='battle'||S.turn!=='opp')return;
+      S.inc[key]=1;
+      if(!ship)S.turn='me';
+      S.last='Gegner schießt auf '+cellName(m.x,m.y)+': '+(ship?'Treffer':'Wasser');
+      if(ship&&navigator.vibrate)navigator.vibrate(200);
+    }
+    // answered from stored state, so a repeated fire after a reconnect gets the same result
+    const sunk=ship&&ship.every(c=>S.inc[k(c.x,c.y)])?ship.map(c=>k(c.x,c.y)):null;
+    const over=S.ships.every(s=>s.every(c=>S.inc[k(c.x,c.y)]));
+    if(over&&S.phase==='battle'){S.phase='over';S.winner='opp'}
+    send({t:'result',x:m.x,y:m.y,hit:!!ship,sunk,over});
+  }else if(m.t==='result'){
+    if(!S.pending||S.pending.x!==m.x||S.pending.y!==m.y)return;
+    S.out[k(m.x,m.y)]=m.hit?'hit':'miss';
+    S.pending=null;
+    if(Array.isArray(m.sunk))S.sunk.push(...m.sunk.map(String));
+    S.last=cellName(m.x,m.y)+': '+(m.sunk?'Treffer, versenkt!':m.hit?'Treffer! Nochmal.':'Wasser');
+    if(m.over){S.phase='over';S.winner='me'}
+    else S.turn=m.hit?'me':'opp';
+  }else if(m.t==='new'){
+    S=fresh(S.code,S.role);sel=null;
+  }else return;
+  start();save();render();
+}
+function start(){if(S.phase==='place'&&S.meReady&&S.oppReady)S.phase='battle'}
+
+// ---------- ui ----------
+function grid(el,cls,onTap){
+  el.textContent='';
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const b=document.createElement('button');
+    b.className='c '+cls(x,y);
+    b.setAttribute('aria-label',cellName(x,y));
+    if(onTap)b.onclick=()=>onTap(x,y);else b.tabIndex=-1;
+    el.appendChild(b);
+  }
+}
+const mine=(x,y)=>{
+  const ship=S.ships.some(s=>s.some(c=>c.x===x&&c.y===y)), shot=S.inc[k(x,y)];
+  return(ship?'ship ':'')+(shot?(ship?'hit':'miss'):'');
+};
+const theirs=(x,y)=>{
+  const key=k(x,y);
+  if(S.pending&&S.pending.x===x&&S.pending.y===y)return'wait';
+  return(S.out[key]||'')+(S.sunk.includes(key)?' sunk':'')+(sel&&sel.x===x&&sel.y===y?' sel':'');
+};
+function render(){
+  const place=S.phase==='place', battle=S.phase==='battle', on=online();
+  const myShot=battle&&S.turn==='me'&&!S.pending;
+  $('link').textContent=on?'verbunden':S.role==='join'?'verbinde mit '+S.code+' …':'suche Gegner …';
+  $('link').className=on?'on':'';
+  $('status').textContent=
+    place?(S.meReady?'Warte auf Gegner …':'Flotte aufstellen'):
+    battle?(S.pending?'Schuss auf '+cellName(S.pending.x,S.pending.y)+' …':S.turn==='me'?'Du bist dran':'Gegner zielt …'):
+    S.winner==='me'?'Gewonnen!':'Verloren.';
+  $('last').textContent=typeof Peer==='undefined'?'PeerJS konnte nicht geladen werden. Internet?':S.last;
+  $('join').hidden=!(place&&!on&&S.role==='host');
+  $('l1').textContent=place?'Deine Flotte':'Gegnerisches Gewässer';
+  if(place)grid($('g1'),mine);
+  else grid($('g1'),theirs,myShot?(x,y)=>{if(!S.out[k(x,y)]){sel={x,y};render()}}:null);
+  $('mix').hidden=$('go').hidden=!place||S.meReady;
+  $('fire').hidden=!battle;
+  $('fire').disabled=!(myShot&&sel);
+  $('fire').textContent=sel&&myShot?'Feuer auf '+cellName(sel.x,sel.y)+'!':'Feuer!';
+  $('l2').hidden=$('g2').hidden=place;
+  if(!place)grid($('g2'),mine);
+  $('again').hidden=place&&!S.meReady;
+  $('again').disabled=!on;
+  $('again').textContent=armed?'Wirklich? Nochmal tippen':'Neues Spiel';
+}
+$('mix').onclick=()=>{S.ships=shuffle();save();render()};
+$('go').onclick=()=>{
+  S.meReady=true;send({t:'ready'});start();save();render();
+  if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{});
+};
+$('fire').onclick=()=>{
+  if(S.phase!=='battle'||S.turn!=='me'||S.pending||!sel)return;
+  S.pending=sel;sel=null;send({t:'fire',x:S.pending.x,y:S.pending.y});save();render();
+};
+$('again').onclick=()=>{
+  if(!online())return;
+  if(S.phase!=='over'&&!armed){armed=true;render();setTimeout(()=>{armed=false;render()},3000);return}
+  armed=false;sel=null;S=fresh(S.code,S.role);send({t:'new'});save();render();
+};
+$('joinform').onsubmit=e=>{
+  e.preventDefault();
+  const c=$('other').value.toUpperCase().replace(/[^A-Z]/g,'');
+  if(c.length!==4||c===S.code)return;
+  location.hash=c;location.reload();
+};
+$('code').textContent=S.code;
+if(typeof qrcode!=='undefined'){
+  const q=qrcode(0,'M');q.addData(location.href.split('#')[0]+'#'+S.code);q.make();
+  const n=q.getModuleCount(), cv=$('qr'), s=Math.floor(120/n);
+  cv.width=cv.height=n*s+8;
+  const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.fillStyle='#000';
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))g.fillRect(4+x*s,4+y*s,s,s);
+}
+render();tick();
+</script>
+</body>
+</html>

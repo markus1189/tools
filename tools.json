@@ -110,6 +110,13 @@
       "icon": "flower-2",
       "dateAdded": "2026-09-24",
       "dateUpdated": "2026-11-28"
+    },
+    {
+      "id": "schiffe-versenken",
+      "title": "Schiffe versenken",
+      "description": "Two-phone Battleship over WebRTC: join by QR code or 4-letter code, 8×8 board, survives reloads",
+      "icon": "ship",
+      "dateAdded": "2026-12-07"
     }
   ]
 }
