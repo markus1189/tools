@@ -114,9 +114,10 @@
     {
       "id": "schiffe-versenken",
       "title": "Schiffe versenken",
-      "description": "Two-phone Battleship over WebRTC: join by QR code or 4-letter code, 8×8 board, survives reloads",
+      "description": "Two-phone Battleship over WebRTC: join by QR code or 4-letter code, drag-and-rotate fleet placement, quick 8×8 or classic 10×10 board, sounds and haptics, rematches with a running score, sealed fleets checked at the end, survives reloads and dropped connections",
       "icon": "ship",
-      "dateAdded": "2026-12-07"
+      "dateAdded": "2026-12-07",
+      "dateUpdated": "2026-12-07"
     }
   ]
 }

@@ -19,7 +19,7 @@ A personal collection of self-contained web-based tools, hosted at **[markus1189
 - **Routine Builder** - Create and track custom exercise routines with timer and rep-based exercises
 - **Dorfromantik Wertung** - Digital score sheet for the Dorfromantik board game with task tracker, quick-entry chip strip in the footer (MRU-ordered, persisted across games), finalizable special tiles with explicit zero scoring, doublers, and shareable results
 - **Dorfromantik Sakura Wertung** - Digital score sheet for Dorfromantik: Sakura with swipeable tabs for tasks, marker supply (with undo history) and scoring, a task tracker (fixed marker supply, Fujiyama 4-task limit, a bell that keeps ringing or vibrating (or stays mute) while a slot is free), wraparound and 7-tasks, flag areas entered one by one with ±1 adjustment (feeding the Sternwarte), cherry blossoms capped at 50, live campaign-cross progress, night and paper themes, and a campaign unlock list that survives sheet resets and hides locked rows
-- **Schiffe versenken** - Two-phone Battleship over WebRTC: join by QR code or 4-letter code, 8×8 board, survives reloads
+- **Schiffe versenken** - Two-phone Battleship over WebRTC: join by QR code or 4-letter code, drag-and-rotate fleet placement, quick 8×8 or classic 10×10 board, sounds and haptics, rematches with a running score, sealed fleets checked at the end, survives reloads and dropped connections
 
 ## Tech Stack
 
