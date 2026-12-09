@@ -135,10 +135,9 @@ When reviewing or making changes, verify:
 1. **CDN URLs and SRI hashes**: URLs are valid and integrity hashes match
 2. **Design consistency**: Dark theme, orange accent (#f97316), proper button styles, mobile responsiveness
 3. **Code quality**: Clean, readable code; proper error handling; no console errors
-4. **Changelog**: CHANGELOG.md is updated for user-facing changes
-5. **tools.json**: For new tools, entry is added with correct `dateAdded`. For updates, verify `dateUpdated` is set to current date
-6. **README.md**: Tool descriptions match current functionality and stay in sync with tools.json metadata
-7. When performing code review, you ALWAYS MUST include a summary comment:
+4. **tools.json**: For new tools, entry is added with correct `dateAdded`. For updates, verify `dateUpdated` is set to current date
+5. **README.md**: Tool descriptions match current functionality and stay in sync with tools.json metadata
+6. When performing code review, you ALWAYS MUST include a summary comment:
      - What files you reviewed
      - What aspects you focused on
      - Any files you couldn't fully analyze
