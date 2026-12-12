@@ -1898,7 +1898,8 @@
         }
 
         function syncBell() {
-            if (freeSlots() <= 0) bellArmed = false;
+            // Vorrat leer: kein Auftrag mehr zu ziehen, ein freies Feld bleibt frei
+            if (freeSlots() <= 0 || hiddenMarkerCount() === 0) bellArmed = false;
             const on = bellArmed && uiState.bell !== 'stumm';
             if (on && !bellTimer) {
                 ringBell();
@@ -2699,6 +2700,8 @@
                     break;
                 case 'pick-type':
                     pickType = pickType === d.type ? null : d.type;
+                    // 7er haben nur den Wert 7: ohne Wertauswahl direkt anlegen
+                    if (pickType && TYPE_BY_KEY[pickType].seven) addOpenTask(7);
                     renderTracker();
                     break;
                 case 'add-task': addOpenTask(num(d.value)); break;
