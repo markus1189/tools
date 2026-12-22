@@ -889,6 +889,19 @@
             padding: 4px 0;
         }
 
+        .frow-open {
+            flex: 1;
+            min-width: 0;
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: none;
+            background: transparent;
+            text-align: left;
+            padding: 0;
+        }
+
         .frow .glyph { width: 22px; height: 22px; }
         .frow-text { flex: 1; min-width: 0; }
         .frow-text b { display: block; font-size: 14px; }
@@ -1093,12 +1106,22 @@
 
         .strip-chip .glyph { width: 17px; height: 17px; }
         .strip-chip .n { color: var(--muted); font-variant-numeric: tabular-nums; }
-        .strip-chip.final .n { color: var(--ok); }
 
         .strip-chip[aria-pressed="true"] {
             border-color: var(--accent);
             background: color-mix(in srgb, var(--accent) 14%, var(--raised));
             color: var(--accent);
+        }
+
+        .strip-done {
+            margin: 0 auto;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--ok);
+            font-size: 13px;
+            font-weight: 700;
         }
 
         /* Bottom-Sheet */
@@ -1614,39 +1637,29 @@
         const TYPE_BY_KEY = Object.fromEntries(TASK_TYPES.map((t) => [t.key, t]));
 
         const F = (key, label, emoji, cssVar, kind, extra = {}) => ({ key, label, emoji, cssVar, kind, ...extra });
-        // count: Anzahl eingeben, Punkte = Anzahl × mult (optional gedeckelt auf max)
+        // count: Anzahl eingeben, Punkte = Anzahl × mult (optional gedeckelt auf max
+        // und auf die Zahl der Einträge in maxFrom)
         const C = (key, label, emoji, cssVar, extra = {}) => F(key, label, emoji, cssVar, 'count', extra);
-        const taskField = (t) => F(t.key, t.label, t.emoji, t.cssVar, 'tally', { icon: t.icon, chips: t.chips, supply: t.supply, unlock: t.unlock, short: t.seven ? `7 ${t.label}` : t.label });
-        // areas: jeder Eintrag ist ein abgeschlossenes Gebiet (Plättchenzahl)
+        const taskField = (t) => F(t.key, t.seven ? `7er ${t.label}` : t.label, t.emoji, t.cssVar, 'tally', {
+            icon: t.icon, chips: t.chips, supply: t.supply, unlock: t.unlock,
+            ...(t.seven ? { short: `7er ${t.short}`, sub: 'Gebiet aus 7 Plättchen einer der beiden Landschaften' } : {}),
+        });
+        // areas: jeder Eintrag ist ein abgeschlossenes Gebiet { size, flags }. Punkte gibt es
+        // je Fahne, die Sternwarte zählt dagegen Gebiete
         const flagField = (key, label, short, cssVar) => F(key, label, '🚩', cssVar, 'tally', { icon: 'flag', areas: true, short });
 
+        // Reihenfolge = Zählreihenfolge: jede Zeile steht nach denen, die sie voraussetzt
         const SECTIONS = [
             {
                 title: 'Aufträge',
                 chip: { icon: 'tree', cssVar: '--cherry' },
                 hint: 'Wird vom Auftrags-Tracker automatisch befüllt – manuell korrigierbar',
-                fields: TASK_TYPES.slice(0, 5).map(taskField),
-            },
-            {
-                title: 'Rundumaufträge',
-                chip: { icon: 'ring', cssVar: '--ring' },
-                hint: 'Bonus erst am Spielende zählen: an längster Straße +2, am längsten Fluss +2 (an beiden +4)',
-                fields: [
-                    taskField(TASK_TYPES[5]),
-                    C('rundumStrasse', 'An längster Straße', '🟫', '--road', { icon: 'road', mult: 2, max: 6, sub: '+2 je erfülltem Rundumauftrag', short: 'Rund·Str', unlock: 'rundum' }),
-                    C('rundumFluss', 'Am längsten Fluss', '💧', '--river', { icon: 'drop', mult: 2, max: 6, sub: '+2 je erfülltem Rundumauftrag', short: 'Rund·Fluss', unlock: 'rundum' }),
-                ],
-            },
-            {
-                title: '7er-Aufträge',
-                chip: { icon: 'seven', cssVar: '--village' },
-                hint: 'Gebiet aus 7 Plättchen einer der beiden Landschaften',
-                fields: TASK_TYPES.slice(6).map(taskField),
+                fields: TASK_TYPES.map(taskField),
             },
             {
                 title: 'Fahnen',
                 chip: { icon: 'flag', cssVar: '--accent' },
-                hint: 'Je abgeschlossenem Gebiet die Plättchenzahl (Bunte Fahne zählt zur gewählten Farbe)',
+                hint: 'Je Fahne in einem abgeschlossenen Gebiet dessen Plättchenzahl (Bunte Fahne zählt zur gewählten Farbe)',
                 fields: [
                     flagField('fRosa', 'Rosa Fahnen', 'Rosa', '--cherry'),
                     flagField('fGruen', 'Grüne Fahnen', 'Grün', '--rice'),
@@ -1654,12 +1667,16 @@
                 ],
             },
             {
-                title: 'Längen',
+                title: 'Straße & Fluss',
                 chip: { icon: 'road', cssVar: '--road' },
-                hint: 'Je Plättchen +1',
+                hint: 'Je Plättchen der längsten Straße und des längsten Flusses +1',
                 fields: [
                     C('langStrasse', 'Längste Straße', '🟫', '--road', { icon: 'road', short: 'Straße' }),
+                    C('rundumStrasse', 'Rundum an Straße', '⭕', '--road', { icon: 'ring', mult: 2, max: 6, maxFrom: 'rundum', sub: '2 je Auftrag daneben', short: 'Rund·Str', unlock: 'rundum' }),
+                    C('tore', 'Tore', '⛩️', '--village', { icon: 'torii', mult: 5, max: 3, sub: '5 je Tor an der längsten Straße', unlock: 'tore' }),
                     C('langFluss', 'Längster Fluss', '💧', '--river', { icon: 'drop', short: 'Fluss' }),
+                    C('rundumFluss', 'Rundum am Fluss', '⭕', '--river', { icon: 'ring', mult: 2, max: 6, maxFrom: 'rundum', sub: '2 je Auftrag daneben', short: 'Rund·Fluss', unlock: 'rundum' }),
+                    C('bruecken', 'Brücken', '🌉', '--river', { icon: 'bridge', mult: 5, max: 3, sub: '5 je Brücke am längsten Fluss', unlock: 'bruecken' }),
                 ],
             },
             {
@@ -1677,9 +1694,7 @@
                 fields: [
                     C('tempel', 'Tempel', '🏯', '--village', { icon: 'tempel', mult: 6, max: 3, sub: '6 je Tempel mit 6 passenden Kanten', unlock: 'tempel' }),
                     C('quellen', 'Heiße Quellen', '♨️', '--river', { icon: 'spring', mult: 3, sub: '3 je abgeschlossener Quelle', short: 'Quellen', unlock: 'quellen' }),
-                    C('quellenRundum', 'Rundum an Quelle', '♨️', '--ring', { icon: 'spring', mult: 3, max: 6, sub: '3 je erf. Rundumauftrag an ≥1 abgeschl. Quelle (einmal)', short: 'Quell·Rund', unlock: 'quellen' }),
-                    C('bruecken', 'Brücken', '🌉', '--river', { icon: 'bridge', mult: 5, max: 3, sub: '5 je Brücke am längsten Fluss', unlock: 'bruecken' }),
-                    C('tore', 'Tore', '⛩️', '--village', { icon: 'torii', mult: 5, max: 3, sub: '5 je Tor an der längsten Straße', unlock: 'tore' }),
+                    C('quellenRundum', 'Rundum an Quelle', '♨️', '--ring', { icon: 'spring', mult: 3, max: 6, maxFrom: 'rundum', sub: '3 je Auftrag an abgeschl. Quelle (einmal)', short: 'Quell·Rund', unlock: 'quellen' }),
                     C('einsiedler', 'Einsiedler', '🧘', '--rice', { icon: 'hermit', mult: 3, max: 6, sub: '3 je Kante ohne Nachbarplättchen', unlock: 'einsiedler' }),
                     // Wert 0/1 = steht in einem Fahnengebiet; Anzahl kommt aus den Fahnen
                     C('sternwarte', 'Sternwarte', '🔭', '--cherry', { icon: 'telescope', mult: 3, derived: true, sub: '3 je abgeschl. Fahnengebiet – nur wenn selbst in einem', unlock: 'sternwarte' }),
@@ -1737,9 +1752,12 @@
         // ── Ansicht (pro Gerät) ──────────────────────────────────
         const uiState = (() => {
             const raw = loadJson(UI_KEY) || {};
+            const collapsed = Array.isArray(raw.collapsed) ? raw.collapsed : [];
             return {
                 tab: TABS.includes(raw.tab) ? raw.tab : 'auftraege',
-                collapsed: Array.isArray(raw.collapsed) ? raw.collapsed : [],
+                // Aufträge füllt der Tracker: einmalig zuklappen, auch auf Geräten mit gespeicherter Ansicht
+                layout: 2,
+                collapsed: raw.layout === 2 ? collapsed : [...new Set([...collapsed, 'Aufträge'])],
                 theme: raw.theme === 'papier' ? 'papier' : 'nacht',
                 bell: BELL_MODES.includes(raw.bell) ? raw.bell : 'ton',
             };
@@ -1768,29 +1786,10 @@
             return out.sort((a, b) => a - b);
         }
 
-        // ── Schnellzugriff (MRU-Strip) ──────────────────────────
-        const RECENT_KEY = 'dorfromantik-sakura-score_recent';
-        const RECENT_SEED = ['fRosa', 'fGruen', 'fRot', 'blueten', 'tempel', 'quellen', 'langStrasse', 'langFluss'];
-        const RECENT_MAX = 8;
-
-        function loadRecent() {
-            const arr = loadJson(RECENT_KEY);
-            if (Array.isArray(arr)) {
-                const valid = arr.filter((k) => FIELD_BY_KEY[k]);
-                RECENT_SEED.forEach((k) => { if (!valid.includes(k)) valid.push(k); });
-                return valid.slice(0, RECENT_MAX * 2);
-            }
-            return [...RECENT_SEED];
-        }
-
-        let recentKeys = loadRecent();
-        const visibleRecent = () => recentKeys.filter((k) => FIELD_BY_KEY[k] && fieldOn(FIELD_BY_KEY[k])).slice(0, RECENT_MAX);
-
-        function promoteRecent(key) {
-            if (!FIELD_BY_KEY[key]) return;
-            recentKeys = [key, ...recentKeys.filter((k) => k !== key)].slice(0, RECENT_MAX * 2);
-            saveJson(RECENT_KEY, recentKeys);
-        }
+        // ── Schnellzugriff ──────────────────────────────────────
+        // Nur was von Hand gezählt wird, in Zählreihenfolge: Aufträge füllt der Tracker
+        const MANUAL_FIELDS = ALL_FIELDS.filter((f) => !TYPE_BY_KEY[f.key]);
+        const pendingFields = () => MANUAL_FIELDS.filter((f) => fieldOn(f) && !isFinal(f.key));
 
         // ── State ────────────────────────────────────────────────
         const num = (v) => {
@@ -1799,6 +1798,11 @@
         };
 
         const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+        // Ältere Spielstände speichern nur die Plättchenzahl
+        const toArea = (x) => (Number.isFinite(x)
+            ? { size: x, flags: 1 }
+            : { size: num(x && x.size), flags: Math.max(1, num(x && x.flags)) });
 
         const emptyFields = () => {
             const o = {};
@@ -1833,7 +1837,9 @@
                 if (parsed.fields && typeof parsed.fields === 'object') {
                     ALL_FIELDS.forEach((f) => {
                         const v = parsed.fields[f.key];
-                        if (f.kind === 'tally' && Array.isArray(v)) {
+                        if (f.areas && Array.isArray(v)) {
+                            fields[f.key] = v.map(toArea).filter((a) => a.size > 0);
+                        } else if (f.kind === 'tally' && Array.isArray(v)) {
                             fields[f.key] = v.filter((x) => Number.isFinite(x));
                         } else if (f.kind === 'count' && Number.isFinite(v)) {
                             fields[f.key] = f.derived ? (v > 0 ? 1 : 0) : v;
@@ -1935,13 +1941,18 @@
             ];
         }
 
-        const flagAreaCount = () => FLAG_KEYS.reduce((a, k) => a + state.fields[k].filter((v) => v > 0).length, 0);
-        const cap = (f, n) => (f.max != null && f.kind === 'tally' ? Math.min(n, f.max) : n);
+        const flagAreaCount = () => FLAG_KEYS.reduce((a, k) => a + state.fields[k].length, 0);
+        const entryPoints = (f, x) => (f.areas ? x.size * x.flags : x);
+        const entryText = (f, x) => (f.areas ? `${x.size}${x.flags > 1 ? `×${x.flags}` : ''}` : String(x));
+        const maxOf = (f) => Math.min(f.max ?? Infinity, f.maxFrom ? state.fields[f.maxFrom].length : Infinity);
+        // Beim Lesen statt beim Speichern gedeckelt: „Zurückholen“ eines Rundumauftrags löscht so keinen Bonus
+        const countOf = (f, v) => Math.min(num(v), maxOf(f));
         const fieldTotal = (f, v) => {
-            if (f.kind === 'tally') return cap(f, v.reduce((a, b) => a + b, 0));
+            if (f.kind === 'tally') return Math.min(maxOf(f), v.reduce((a, x) => a + entryPoints(f, x), 0));
             if (f.derived) return num(v) > 0 ? flagAreaCount() * f.mult : 0;
-            return num(v) * (f.mult || 1);
+            return countOf(f, v) * (f.mult || 1);
         };
+        const subText = (f) => (f.maxFrom ? `${f.sub} · ${state.fields[f.maxFrom].length} erfüllt` : f.sub || '');
         const isFinal = (key) => state.finalFields.includes(key);
         const sumSection = (section) => activeFields(section).reduce((a, f) => a + fieldTotal(f, state.fields[f.key]), 0);
         const sumCustom = () => state.custom.reduce((a, c) => a + num(c.points), 0);
@@ -1964,9 +1975,9 @@
                     const ft = fieldTotal(f, v);
                     if (ft === 0) return;
                     let detail = '';
-                    if (f.kind === 'tally' && v.length > 1) detail = ` (${v.join('+')})`;
+                    if (f.kind === 'tally' && (v.length > 1 || (f.areas && v[0].flags > 1))) detail = ` (${v.map((x) => entryText(f, x)).join('+')})`;
                     if (f.derived) detail = ` (${flagAreaCount()} Fahnengebiete×${f.mult})`;
-                    else if (f.kind === 'count' && (f.mult || 1) > 1) detail = ` (${num(v)}×${f.mult})`;
+                    else if (f.kind === 'count' && (f.mult || 1) > 1) detail = ` (${countOf(f, v)}×${f.mult})`;
                     lines.push(`  ${f.emoji} ${f.label}: ${ft}${detail}`);
                 });
             });
@@ -2271,7 +2282,7 @@
                 if (fields.length === 0) return; // noch nichts freigespielt
                 const open = !uiState.collapsed.includes(section.title);
                 const summary = fields.map(fieldSummary).filter(Boolean).join(' · ');
-                const allFinal = fields.every((f) => isFinal(f.key)) && summary;
+                const allFinal = fields.every((f) => isFinal(f.key));
                 html += `
                     <div class="sec${open ? ' open' : ''}">
                         <button class="sec-btn" data-action="toggle-section" data-index="${si}" aria-expanded="${open}">
@@ -2292,11 +2303,12 @@
             const flash = flashKeys && flashKeys.includes(f.key) ? ' flash' : '';
             const final = isFinal(f.key);
             const badge = final ? `<span class="done-badge">${ui('check')}fertig</span>` : '';
-            const subHtml = f.sub ? `<small>${esc(f.sub)}</small>` : '';
+            const subHtml = f.sub ? `<small>${esc(subText(f))}</small>` : '';
+            const dis = final ? ' disabled' : '';
             if (f.kind === 'tally') {
                 const pills = v.length > 4
                     ? `<span>${v.length}×</span>`
-                    : v.map((x) => `<span>${x}</span>`).join('');
+                    : v.map((x) => `<span>${entryText(f, x)}</span>`).join('');
                 const sub = f.areas ? `<small>${v.length === 1 ? '1 Gebiet' : `${v.length} Gebiete`}</small>` : subHtml;
                 return `
                     <button class="frow${flash}" data-action="open-sheet" data-field="${f.key}">
@@ -2311,20 +2323,24 @@
                 const on = num(v) > 0;
                 return `
                     <div class="frow${flash}">
-                        ${glyph(f)}
-                        <span class="frow-text"><b>${esc(f.label)}</b><small>${flagAreaCount()} Fahnengebiete · steht selbst in einem?</small></span>
-                        <button class="switch" role="switch" aria-checked="${on}" aria-label="${esc(f.label)} steht in einem Fahnengebiet" data-action="toggle-derived" data-field="${f.key}"></button>
+                        <button class="frow-open" data-action="open-sheet" data-field="${f.key}">
+                            ${glyph(f)}
+                            <span class="frow-text"><b>${esc(f.label)}${badge}</b><small>${flagAreaCount()} Fahnengebiete · steht selbst in einem?</small></span>
+                        </button>
+                        <button class="switch" role="switch" aria-checked="${on}" aria-label="${esc(f.label)} steht in einem Fahnengebiet" data-action="toggle-derived" data-field="${f.key}"${dis}></button>
                         <span class="frow-total">${fieldTotal(f, v)}</span>
                     </div>`;
             }
-            const dis = final ? ' disabled' : '';
+            const n = countOf(f, v);
             return `
                 <div class="frow${flash}">
-                    ${glyph(f)}
-                    <span class="frow-text"><b>${esc(f.label)}${badge}</b>${subHtml}</span>
-                    <button class="step" data-action="step" data-field="${f.key}" data-delta="-1" aria-label="${esc(f.label)} minus 1"${dis || (num(v) <= 0 ? ' disabled' : '')}>${ui('minus')}</button>
-                    <span class="step-val" aria-live="polite">${num(v)}</span>
-                    <button class="step plus" data-action="step" data-field="${f.key}" data-delta="1" aria-label="${esc(f.label)} plus 1"${dis || (f.max != null && num(v) >= f.max ? ' disabled' : '')}>${ui('plus')}</button>
+                    <button class="frow-open" data-action="open-sheet" data-field="${f.key}">
+                        ${glyph(f)}
+                        <span class="frow-text"><b>${esc(f.label)}${badge}</b>${subHtml}</span>
+                    </button>
+                    <button class="step" data-action="step" data-field="${f.key}" data-delta="-1" aria-label="${esc(f.label)} minus 1"${dis || (n <= 0 ? ' disabled' : '')}>${ui('minus')}</button>
+                    <span class="step-val" aria-live="polite">${n}</span>
+                    <button class="step plus" data-action="step" data-field="${f.key}" data-delta="1" aria-label="${esc(f.label)} plus 1"${dis || (n >= maxOf(f) ? ' disabled' : '')}>${ui('plus')}</button>
                     <span class="frow-total">${fieldTotal(f, v)}</span>
                 </div>`;
         }
@@ -2356,13 +2372,10 @@
         }
 
         function renderStrip() {
-            $('#stripRow').innerHTML = visibleRecent().map((key) => {
-                const f = FIELD_BY_KEY[key];
-                const active = sheetKey === key;
-                return `<button class="strip-chip${isFinal(key) ? ' final' : ''}" data-action="open-sheet" data-field="${key}" aria-pressed="${active}">
+            $('#stripRow').innerHTML = pendingFields().map((f) => `
+                <button class="strip-chip" data-action="open-sheet" data-field="${f.key}" aria-pressed="${sheetKey === f.key}">
                     ${glyph(f)}<span>${esc(f.short || f.label)}</span><span class="n">${fieldTotal(f, state.fields[f.key])}</span>
-                </button>`;
-            }).join('');
+                </button>`).join('') || `<span class="strip-done">${ui('check')}Alles fertig gezählt</span>`;
         }
 
         // ── Schnelleingabe (Bottom-Sheet) ────────────────────────
@@ -2378,19 +2391,21 @@
             const v = state.fields[f.key];
             const final = isFinal(f.key);
             const dis = final ? ' disabled' : '';
-            const sub = f.areas ? `${v.length === 1 ? '1 Gebiet' : `${v.length} Gebiete`} · 1 Punkt je Plättchen` : (f.sub || '');
+            const sub = f.areas ? `${v.length === 1 ? '1 Gebiet' : `${v.length} Gebiete`} · Plättchen × Fahnen` : subText(f);
 
             let body = '';
             if (f.derived) {
-                body = derivedRowHtml(f);
+                body = derivedRowHtml(f, dis);
             } else if (f.kind === 'count') {
+                const n = countOf(f, v);
+                const max = maxOf(f);
                 body = `
                     <div class="big-stepper">
-                        <button class="dial-btn" data-action="step" data-field="${f.key}" data-delta="-1" aria-label="minus 1"${dis || (num(v) <= 0 ? ' disabled' : '')}>−1</button>
-                        <span class="num" aria-live="polite">${num(v)}</span>
-                        <button class="dial-btn plus" data-action="step" data-field="${f.key}" data-delta="1" aria-label="plus 1"${dis || (f.max != null && num(v) >= f.max ? ' disabled' : '')}>+1</button>
+                        <button class="dial-btn" data-action="step" data-field="${f.key}" data-delta="-1" aria-label="minus 1"${dis || (n <= 0 ? ' disabled' : '')}>−1</button>
+                        <span class="num" aria-live="polite">${n}</span>
+                        <button class="dial-btn plus" data-action="step" data-field="${f.key}" data-delta="1" aria-label="plus 1"${dis || (n >= max ? ' disabled' : '')}>+1</button>
                     </div>
-                    ${(f.mult || 1) > 1 ? `<p class="hint" style="text-align:center">× ${f.mult} = <b>${fieldTotal(f, v)}</b> Punkte${f.max != null ? ` · max. ${f.max}` : ''}</p>` : ''}`;
+                    ${(f.mult || 1) > 1 ? `<p class="hint" style="text-align:center">× ${f.mult} = <b>${fieldTotal(f, v)}</b> Punkte${max < Infinity ? ` · max. ${max}` : ''}</p>` : ''}`;
             } else if (f.areas) {
                 body = areasBodyHtml(f, v, dis);
             } else if (f.supply) {
@@ -2399,9 +2414,9 @@
                 body = chipsBodyHtml(f, v, dis);
             }
 
-            const finalRow = f.derived ? '' : `
+            const finalRow = `
                 <div class="switch-row">
-                    <span class="sec-text"><b>Fertig gezählt</b><small>sperrt das Feld gegen versehentliche Eingaben</small></span>
+                    <span class="sec-text"><b>Fertig gezählt</b><small>sperrt das Feld und nimmt es aus der Schnellleiste</small></span>
                     <button class="switch" role="switch" aria-checked="${final}" aria-label="${esc(f.label)} fertig gezählt" data-action="toggle-final" data-field="${f.key}"></button>
                 </div>`;
 
@@ -2419,13 +2434,13 @@
             $('#sheetScrim').hidden = false;
         }
 
-        function derivedRowHtml(f) {
+        function derivedRowHtml(f, dis) {
             const on = num(state.fields[f.key]) > 0;
             return `
                 <div class="note">${ui('telescope')}<span>Fahnengebiete gesamt <b>${flagAreaCount()}</b> × ${f.mult} = <b>${flagAreaCount() * f.mult}</b></span></div>
                 <div class="switch-row">
                     <span class="sec-text"><b>Steht selbst in einem Fahnengebiet</b><small>nur dann zählt die Sternwarte</small></span>
-                    <button class="switch" role="switch" aria-checked="${on}" aria-label="Sternwarte steht in einem Fahnengebiet" data-action="toggle-derived" data-field="${f.key}"></button>
+                    <button class="switch" role="switch" aria-checked="${on}" aria-label="Sternwarte steht in einem Fahnengebiet" data-action="toggle-derived" data-field="${f.key}"${dis}></button>
                 </div>`;
         }
 
@@ -2434,7 +2449,7 @@
             const sel = sheetSel;
             const tiles = v.length === 0
                 ? '<span class="hint">Noch kein Gebiet – unten eine Größe antippen</span>'
-                : v.map((x, i) => `<button class="tile" role="radio" aria-checked="${i === sel}" aria-label="Gebiet ${i + 1} mit ${x} Plättchen" data-action="area-select" data-index="${i}">${x}</button>`).join('');
+                : v.map((x, i) => `<button class="tile" role="radio" aria-checked="${i === sel}" aria-label="Gebiet ${i + 1} mit ${x.size} Plättchen und ${x.flags} ${x.flags === 1 ? 'Fahne' : 'Fahnen'}" data-action="area-select" data-index="${i}">${entryText(f, x)}</button>`).join('');
             let html = `
                 <div>
                     <span class="label-caps" style="display:block;margin-bottom:8px">Abgeschlossene Gebiete</span>
@@ -2443,10 +2458,16 @@
             if (sel >= 0) {
                 html += `
                 <div class="dial">
-                    <button class="dial-btn" data-action="area-adjust" data-delta="-1" aria-label="Gewähltes Gebiet 1 Plättchen kleiner"${dis || (v[sel] <= 1 ? ' disabled' : '')}>−1</button>
-                    <span class="dial-val" aria-live="polite"><span class="num">${v[sel]}</span><small>Gebiet ${sel + 1} · Plättchen</small></span>
+                    <button class="dial-btn" data-action="area-adjust" data-delta="-1" aria-label="Gewähltes Gebiet 1 Plättchen kleiner"${dis || (v[sel].size <= 1 ? ' disabled' : '')}>−1</button>
+                    <span class="dial-val" aria-live="polite"><span class="num">${v[sel].size}</span><small>Gebiet ${sel + 1} · Plättchen</small></span>
                     <button class="dial-btn plus" data-action="area-adjust" data-delta="1" aria-label="Gewähltes Gebiet 1 Plättchen größer"${dis}>+1</button>
                     <button class="trash" data-action="area-remove" aria-label="Gewähltes Gebiet entfernen"${dis}>${ui('trash')}</button>
+                </div>
+                <div class="switch-row">
+                    <span class="sec-text"><b>Fahnen in diesem Gebiet</b><small>jede zählt alle Plättchen</small></span>
+                    <button class="step" data-action="area-flags" data-delta="-1" aria-label="Eine Fahne weniger im gewählten Gebiet"${dis || (v[sel].flags <= 1 ? ' disabled' : '')}>${ui('minus')}</button>
+                    <span class="step-val" aria-live="polite">${v[sel].flags}</span>
+                    <button class="step plus" data-action="area-flags" data-delta="1" aria-label="Eine Fahne mehr im gewählten Gebiet"${dis}>${ui('plus')}</button>
                 </div>`;
             }
             html += `
@@ -2571,7 +2592,6 @@
             if (isFinal(key)) return;
             state.fields[key] = fn(state.fields[key]);
             flashKeys = [key];
-            promoteRecent(key);
             commit(true);
         }
 
@@ -2580,7 +2600,6 @@
             state.openTasks = state.openTasks.filter((x) => x.id !== t.id);
             state.completedTasks.push({ id: t.id, type: t.type, value: t.value, at: Date.now() });
             flashKeys = [t.type];
-            promoteRecent(t.type);
             commit(true);
         }
 
@@ -2728,13 +2747,12 @@
                 case 'sheet-close': closeSheet(); break;
                 case 'step': {
                     const f = FIELD_BY_KEY[key];
-                    const max = f.max != null ? f.max : Infinity;
-                    changeField(key, (v) => Math.min(max, Math.max(0, num(v) + num(d.delta))));
+                    changeField(key, (v) => Math.min(maxOf(f), Math.max(0, countOf(f, v) + num(d.delta))));
                     break;
                 }
                 case 'toggle-derived':
+                    if (isFinal(key)) break;
                     state.fields[key] = num(state.fields[key]) > 0 ? 0 : 1;
-                    promoteRecent(key);
                     commit(true);
                     break;
                 case 'toggle-final':
@@ -2751,23 +2769,27 @@
                     if (isFinal(key)) break;
                     countSize(key, size, 1);
                     sheetSel = state.fields[key].length;
-                    changeField(key, (v) => [...v, size]);
+                    changeField(key, (v) => [...v, { size, flags: 1 }]);
                     break;
                 }
                 case 'area-adjust': {
                     const v = state.fields[key];
                     const old = v[sheetSel];
-                    const next = Math.max(1, old + num(d.delta));
-                    if (old == null || next === old || isFinal(key)) break;
-                    countSize(key, old, -1);
-                    countSize(key, next, 1);
-                    changeField(key, (arr) => arr.map((x, i) => (i === sheetSel ? next : x)));
+                    if (!old || isFinal(key)) break;
+                    const size = Math.max(1, old.size + num(d.delta));
+                    if (size === old.size) break;
+                    countSize(key, old.size, -1);
+                    countSize(key, size, 1);
+                    changeField(key, (arr) => arr.map((x, i) => (i === sheetSel ? { ...x, size } : x)));
                     break;
                 }
+                case 'area-flags':
+                    changeField(key, (arr) => arr.map((x, i) => (i === sheetSel ? { ...x, flags: Math.max(1, x.flags + num(d.delta)) } : x)));
+                    break;
                 case 'area-remove': {
                     const v = state.fields[key];
-                    if (v[sheetSel] == null || isFinal(key)) break;
-                    countSize(key, v[sheetSel], -1);
+                    if (!v[sheetSel] || isFinal(key)) break;
+                    countSize(key, v[sheetSel].size, -1);
                     const idx = sheetSel;
                     sheetSel = v.length - 2;
                     changeField(key, (arr) => arr.filter((_, i) => i !== idx));
