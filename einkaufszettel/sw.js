@@ -1,4 +1,4 @@
-const CACHE = 'einkaufszettel-832ea1234c37';
+const CACHE = 'einkaufszettel-f30cae9570f1';
 const FILES = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
