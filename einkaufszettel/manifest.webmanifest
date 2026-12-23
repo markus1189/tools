@@ -3,7 +3,7 @@
   "short_name": "Einkauf",
   "description": "Gemeinsame Einkaufsliste ohne Konto, live auf allen Geräten.",
   "lang": "de",
-  "id": "./",
+  "id": "/tools/einkaufszettel/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
