@@ -1,4 +1,4 @@
-const CACHE = 'einkaufszettel-d57042bd8de2';
+const CACHE = 'einkaufszettel-acd3c72e2562';
 const FILES = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
@@ -10,5 +10,12 @@ self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin || !u.href.startsWith(self.registration.scope)) return;
   const key = e.request.mode === 'navigate' ? self.registration.scope : e.request;
-  e.respondWith(caches.open(CACHE).then(c => c.match(key)).then(hit => hit ?? fetch(e.request)));
+  e.respondWith(caches.open(CACHE).then(async c => {
+    const hit = await c.match(key);
+    if (hit) return hit;
+    // Other pages on this origin can delete the cache, so refill it instead of only passing through.
+    const res = await fetch(key, { cache: 'no-cache' });
+    if (res.ok) c.put(key, res.clone());
+    return res;
+  }));
 });
