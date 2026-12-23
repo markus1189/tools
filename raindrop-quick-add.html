@@ -2241,7 +2241,8 @@
         // Service Worker Registration
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('raindrop-quick-add-sw.js')
+                // Scoped to this page: a second worker for the whole directory would replace this one.
+                navigator.serviceWorker.register('raindrop-quick-add-sw.js', { scope: './raindrop-quick-add.html' })
                     .then(registration => {
                         console.log('ServiceWorker registered:', registration.scope);
                     })

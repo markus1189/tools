@@ -1,6 +1,6 @@
 // BedJet Bluetooth Control - Service Worker
 
-const CACHE_NAME = 'jetcommand-v7';
+const CACHE_NAME = 'jetcommand-v8';
 const urlsToCache = [
   './bedjet-bluetooth-control.html',
   './bedjet-bluetooth-control.manifest.json'
@@ -18,13 +18,14 @@ self.addEventListener('install', event => {
   );
 });
 
+// Cache Storage is shared by every tool on this origin: only ever delete our own.
 self.addEventListener('activate', event => {
   console.log('[ServiceWorker] Activate');
   event.waitUntil(
     caches.keys().then(cacheNames => {
       return Promise.all(
         cacheNames.map(cacheName => {
-          if (cacheName !== CACHE_NAME) {
+          if (cacheName !== CACHE_NAME && /^(jetcommand|bedjet-control)-/.test(cacheName)) {
             console.log('[ServiceWorker] Removing old cache:', cacheName);
             return caches.delete(cacheName);
           }

@@ -1,7 +1,7 @@
 // Raindrop Quick Add - Service Worker
 // Version: 3.3.0 - Fixed: Handle all POST requests to prevent 405 errors
 
-const CACHE_NAME = 'raindrop-quick-add-v10';
+const CACHE_NAME = 'raindrop-quick-add-v11';
 const urlsToCache = [
   './raindrop-quick-add.html',
   './raindrop-quick-add.manifest.json',
@@ -23,13 +23,14 @@ self.addEventListener('install', event => {
 });
 
 // Activate event - clean up old caches
+// Cache Storage is shared by every tool on this origin: only ever delete our own.
 self.addEventListener('activate', event => {
   console.log('[ServiceWorker] Activate');
   event.waitUntil(
     caches.keys().then(cacheNames => {
       return Promise.all(
         cacheNames.map(cacheName => {
-          if (cacheName !== CACHE_NAME) {
+          if (cacheName !== CACHE_NAME && cacheName.startsWith('raindrop-')) {
             console.log('[ServiceWorker] Removing old cache:', cacheName);
             return caches.delete(cacheName);
           }

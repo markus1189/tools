@@ -105,11 +105,21 @@ All tools are registered in `tools.json`:
 
 **Optional:** `dateUpdated` - only include when tool receives significant updates
 
+## Service Workers
+
+All tools share one origin, and with it Cache Storage, localStorage and the `/tools/` scope:
+
+- Register with the page as scope: `register('x-sw.js', { scope: './x.html' })`. Two workers on `/tools/` replace each other.
+- In `activate`, delete only caches with the tool's own prefix.
+- The worker has to be a file; browsers refuse `blob:` URLs.
+- A tool built elsewhere with its own worker goes into a directory, `id` in `tools.json` is then `name/index` (see `einkaufszettel/`).
+
 ## Tool-Specific Documentation
 
 Some tools have complex state management or architecture requiring detailed docs:
 
 - **routine-builder.html**: See `docs/routine-builder.md` for state machine, audio system, sets/pyramid progression logic
+- **einkaufszettel/**: Build output, never edit here. Source, tests and deploy script: `~/repos/projects/einkaufszettel`
 - **bedjet-bluetooth-control.html**: See `docs/BEDJET_PROTOCOL.md` for the BLE protocol; the official app's decompiled code wins over other sources. Its `bedjet-codec`/`bedjet-sim` scripts are the reference for the native app: after changing them, run `node scripts/gen-fixtures.mjs` and `./gradlew :protocol:test` in `~/repos/projects/jetcommand` (both inside its `nix develop`)
 
 ## Tests

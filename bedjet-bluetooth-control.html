@@ -3460,7 +3460,8 @@
                 document.head.append(manifest);
             }
             if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-                navigator.serviceWorker.register('bedjet-bluetooth-control-sw.js')
+                // Scoped to this page: a second worker for the whole directory would replace this one.
+                navigator.serviceWorker.register('bedjet-bluetooth-control-sw.js', { scope: './bedjet-bluetooth-control.html' })
                     .then(() => App.log('Service worker registered', 'info'))
                     .catch(err => App.log(`Service worker registration failed: ${err.message}`, 'warn'));
             }

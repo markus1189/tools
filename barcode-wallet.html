@@ -2727,55 +2727,15 @@
                 return;
             }
 
-            const swCode = `
-const CACHE_NAME = 'barcode-wallet-v1';
-const ASSETS = [];
-
-self.addEventListener('install', (event) => {
-    event.waitUntil(
-        caches.open(CACHE_NAME).then(cache => {
-            return cache.addAll(ASSETS);
-        })
-    );
-    self.skipWaiting();
-});
-
-self.addEventListener('activate', (event) => {
-    event.waitUntil(
-        caches.keys().then(keys => {
-            return Promise.all(
-                keys.map(key => {
-                    if (key !== CACHE_NAME) {
-                        return caches.delete(key);
-                    }
-                })
-            );
-        })
-    );
-    self.clients.claim();
-});
-
-self.addEventListener('fetch', (event) => {
-    // Network-first strategy
-    event.respondWith(
-        fetch(event.request)
-            .catch(() => caches.match(event.request))
-    );
-});
-`;
-
-            try {
-                const blob = new Blob([swCode], { type: 'application/javascript' });
-                const swUrl = URL.createObjectURL(blob);
-
-                navigator.serviceWorker.register(swUrl)
-                    .then(() => {})
-                    .catch(err => {
-                        console.error('Service Worker registration failed:', err);
-                    });
-            } catch (err) {
-                console.error('Service Worker setup failed:', err);
+            if (!location.protocol.startsWith('http')) {
+                return;
             }
+
+            // Has to be a file: browsers refuse service workers from blob: URLs.
+            navigator.serviceWorker.register('barcode-wallet-sw.js', { scope: './barcode-wallet.html' })
+                .catch(err => {
+                    console.error('Service Worker registration failed:', err);
+                });
         }
 
         // Install prompt handling
