@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0a0a0a">
+    <title>Prerendered page · PWA Lab</title>
+    <style>
+        :root { color-scheme: dark; }
+        body {
+            min-height: 100vh; min-height: 100dvh; box-sizing: border-box; display: grid; align-content: center; gap: 16px;
+            padding: 24px; max-width: 520px; margin: 0 auto;
+            background: #0a0a0a; color: #e5e5e5; font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+        h1, p { margin: 0; }
+        h1 { font-size: 2rem; line-height: 1.15; letter-spacing: -.02em; }
+        p { color: #9a9a9a; }
+        a { color: #f97316; }
+    </style>
+</head>
+<body>
+    <h1 id="title">Opening…</h1>
+    <p id="detail"></p>
+    <p><a href="../#speculation-rules">Back to PWA Lab</a></p>
+    <script src="../js/db.js"></script>
+    <script>
+        const show = (title, detail) => {
+            document.getElementById('title').textContent = title;
+            document.getElementById('detail').textContent = detail;
+        };
+        const hidden = !!document.prerendering;
+        const ready = new Promise(resolve => addEventListener('load', () => resolve(performance.now())));
+
+        async function activated() {
+            const { activationStart = 0 } = performance.getEntriesByType('navigation')[0];
+            const loaded = await ready;
+            if (!hidden || !activationStart) return show('Loaded the ordinary way', 'This page was not prerendered. Go back, prerender it, then open it.');
+            const early = Math.round(activationStart - loaded);
+            show('This page was already here', `It finished loading ${early} ms before you opened it, in a hidden page.`);
+            if (early <= 0) return;
+            const proof = await LabDB.prove('speculation-rules', `document.prerendering was true; the page had finished loading ${early} ms before it was opened`, 'page');
+            new BroadcastChannel('pwa-lab').postMessage({ type: 'proof', proof });
+        }
+        if (hidden) {
+            document.addEventListener('prerenderingchange', activated, { once: true });
+            ready.then(() => LabDB.put('kv', location.href, 'offline-prerender'));
+        } else activated();
+    </script>
+</body>
+</html>

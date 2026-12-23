@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="Try every Progressive Web App feature on the device in front of you and keep a record of which ones really ran">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="PWA Lab">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <title>PWA Lab</title>
+    <script>
+        // file:// can't load a manifest; the link would only add a console error there.
+        if (location.protocol.startsWith('http')) {
+            const link = document.createElement('link');
+            link.rel = 'manifest';
+            link.href = 'manifest.webmanifest';
+            document.head.append(link);
+        }
+    </script>
+    <style>
+        /* Has to be parsed with the page: injected by script it sometimes comes too late and the incoming
+           transition fails with "ViewTransition opt-in disabled". */
+        @view-transition { navigation: auto; }
+
+        :root {
+            color-scheme: dark;
+            --bg: #0a0a0a;
+            --card: #141414;
+            --raised: #1e1e1e;
+            --border: #2a2a2a;
+            --text: #e5e5e5;
+            --muted: #9a9a9a;
+            --accent: #f97316;
+            --ok: #22c55e;
+            --bad: #ef4444;
+            --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; }
+        [hidden] { display: none !important; }
+        .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+        }
+
+        main, .bar-top { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+        a { color: var(--accent); }
+        :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+        .bar-top { padding-top: 16px; }
+        .back-link { color: #888; text-decoration: none; font-size: .9rem; }
+        .back-link:hover { color: var(--accent); }
+
+        /* Installed on desktop with the title bar handed over: the back link moves up next to the window buttons. */
+        @media (display-mode: window-controls-overlay) {
+            .bar-top {
+                position: sticky; top: 0; z-index: 5; max-width: none; background: var(--bg);
+                height: env(titlebar-area-height, 33px); padding: 0 16px 0 calc(env(titlebar-area-x, 0px) + 16px);
+                width: calc(env(titlebar-area-x, 0px) + env(titlebar-area-width, 100%));
+                display: flex; align-items: center; -webkit-app-region: drag; app-region: drag;
+            }
+            .bar-top a { -webkit-app-region: no-drag; app-region: no-drag; }
+        }
+
+        h1 { font-size: clamp(2rem, 8vw, 3rem); line-height: 1.1; letter-spacing: -.03em; margin: 20px 0 8px; }
+        .intro { color: var(--muted); max-width: 56ch; }
+
+        .score { margin: 28px 0 20px; }
+        .score p { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+        #count { font: 600 3rem/1 var(--mono); color: var(--accent); }
+        #unsupported { color: var(--muted); font-size: .9rem; }
+        progress { appearance: none; width: 100%; height: 6px; border: 0; border-radius: 3px; background: var(--raised); overflow: hidden; margin-top: 12px; display: block; }
+        progress::-webkit-progress-bar { background: var(--raised); }
+        progress::-webkit-progress-value { background: var(--accent); }
+        progress::-moz-progress-bar { background: var(--accent); }
+
+        #env { display: grid; grid-template-columns: repeat(4, 1fr); border-block: 1px solid var(--border); }
+        #env div { padding: 10px 0; min-width: 0; }
+        #env dt { color: var(--muted); font-size: .8rem; }
+        #env dd { font-family: var(--mono); font-size: .85rem; overflow-wrap: anywhere; padding-right: 8px; }
+
+        .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin: 20px 0 0; }
+
+        .btn, select, input:not([type=checkbox], [type=color], [type=range]), textarea {
+            background: var(--raised); color: var(--text); border: 1px solid var(--border);
+            border-radius: 10px; font: inherit; font-size: .95rem; min-height: 44px; padding: 8px 14px;
+        }
+        .btn { cursor: pointer; transition: transform .1s, border-color .1s; }
+        .btn:hover { border-color: var(--accent); }
+        .btn:active { transform: scale(.95); }
+        .btn:disabled, .btn[aria-disabled=true] { opacity: .5; cursor: default; }
+        .btn.primary { background: var(--accent); border-color: var(--accent); color: #1a0a00; font-weight: 600; }
+        .btn.danger { color: var(--bad); }
+        .btn[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
+        textarea, input[type=text], input[type=url] { width: 100%; }
+
+        #search { width: 100%; margin-top: 8px; }
+        #jump { display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: 12px; }
+        #jump a { color: var(--text); text-decoration: none; padding: 8px 0; font-size: .92rem; }
+        #jump a:hover { color: var(--accent); }
+        #jump span { color: var(--muted); font: .8rem var(--mono); }
+
+        section { margin-top: 40px; scroll-margin-top: 48px; }
+        h2 { font-size: 1.35rem; letter-spacing: -.01em; }
+        .lead { color: var(--muted); margin-bottom: 12px; }
+
+        .feature { background: var(--card); border: 1px solid var(--border); border-radius: 12px; margin-top: 8px; }
+        .feature summary { display: flex; align-items: center; gap: 12px; padding: 12px 14px; min-height: 48px; cursor: pointer; list-style: none; border-radius: 12px; }
+        .feature summary::-webkit-details-marker { display: none; }
+        .name { flex: 1; font-weight: 500; min-width: 0; }
+        .state { color: var(--muted); font-size: .85rem; text-align: right; }
+
+        .lamp { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--muted); flex: none; }
+        [data-state=ready] .lamp { border-color: var(--accent); }
+        [data-state=blocked] .lamp { border-color: var(--bad); }
+        [data-state=no] .lamp { border-color: var(--border); }
+        [data-state=no] .name { color: var(--muted); }
+        .proven .lamp { background: var(--ok); border-color: var(--ok); }
+        .proven .state { color: var(--ok); }
+
+        .body { padding: 0 14px 14px 38px; display: grid; gap: 12px; }
+        .body > * { min-width: 0; }
+        .why { color: var(--muted); font-size: .9rem; }
+        .demo { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .demo > p, .demo > pre, .demo > textarea, .demo > .wide { flex-basis: 100%; }
+        .demo img, .demo video, .demo canvas { max-width: 100%; border-radius: 8px; }
+        .demo label { display: inline-flex; align-items: center; gap: 8px; }
+        pre, .out { font: .82rem/1.5 var(--mono); overflow-wrap: anywhere; white-space: pre-wrap; }
+        pre { background: var(--bg); border-radius: 8px; padding: 10px; max-height: 260px; overflow: auto; }
+        .out:empty, .demo:empty { display: none; }
+        .line time { color: var(--muted); }
+        .line.success { color: var(--ok); }
+        .line.warn { color: #eab308; }
+        .line.error { color: var(--bad); }
+        .proof { font-size: .9rem; border-left: 3px solid var(--ok); padding-left: 10px; overflow-wrap: anywhere; }
+        .meta { color: var(--muted); font-size: .85rem; }
+
+        #banners { position: fixed; inset: auto 0 calc(12px + env(safe-area-inset-bottom)) 0; display: grid; gap: 8px; justify-items: center; padding: 0 12px; z-index: 10; pointer-events: none; }
+        .banner { pointer-events: auto; background: var(--raised); border: 1px solid var(--accent); border-radius: 12px; padding: 8px 8px 8px 14px; display: flex; align-items: center; gap: 10px; max-width: 560px; }
+
+        #debug { margin: 40px 0; border-top: 1px solid var(--border); padding-top: 12px; }
+        #debug summary { cursor: pointer; padding: 8px 0; }
+        #logLines { font: .78rem/1.5 var(--mono); background: var(--card); border-radius: 8px; padding: 10px; height: 260px; overflow: auto; overflow-wrap: anywhere; margin-top: 8px; }
+        .log-success { color: var(--ok); } .log-warn { color: #eab308; } .log-error { color: var(--bad); }
+
+        @media (max-width: 640px) {
+            #env { grid-template-columns: repeat(2, 1fr); }
+            .body { padding-left: 14px; }
+        }
+        @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+    </style>
+</head>
+<body>
+    <div class="bar-top"><a href="../index.html" class="back-link">&larr; Tools</a></div>
+    <main>
+        <h1>PWA Lab</h1>
+        <p class="intro">Every app feature the web platform offers, as something you can run. A feature counts as exercised once it has really worked on this device.</p>
+
+        <div class="score">
+            <p><span id="count">0</span> <span id="total"></span> <span id="unsupported"></span></p>
+            <progress id="bar" value="0" max="1" aria-label="Exercised features"></progress>
+        </div>
+        <dl id="env"></dl>
+
+        <div class="toolbar" role="group" aria-label="Filter features">
+            <button type="button" class="btn" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="btn" data-filter="todo" aria-pressed="false">Still to run</button>
+            <button type="button" class="btn" data-filter="done" aria-pressed="false">Exercised</button>
+            <button type="button" class="btn" data-filter="no" aria-pressed="false">Not available here</button>
+        </div>
+
+        <input type="search" id="search" placeholder="Search, e.g. push or USB" aria-label="Search features" autocomplete="off">
+        <nav id="jump" aria-label="Groups"></nav>
+
+        <div id="groups"></div>
+        <p id="nothing" class="lead" hidden style="margin-top:32px">No feature matches.</p>
+
+        <section aria-labelledby="h-record">
+            <h2 id="h-record">Your record</h2>
+            <p class="lead">Stays in this browser. The report lists every feature with its state and evidence, for comparing devices.</p>
+            <div class="toolbar" style="margin-top:0">
+                <button type="button" class="btn" id="reportCopy">Copy report</button>
+                <button type="button" class="btn" id="reportSave">Save report</button>
+                <button type="button" class="btn danger" id="reset">Reset PWA Lab</button>
+            </div>
+        </section>
+
+        <details id="debug">
+            <summary>🐛 Debug log</summary>
+            <div class="toolbar" style="margin-top:8px">
+                <label style="display:inline-flex;align-items:center;gap:8px;margin-right:auto"><input type="checkbox" id="debugToggle"> Record</label>
+                <button type="button" class="btn" id="logCopy">📋 Copy</button>
+                <button type="button" class="btn" id="logClear">🗑️ Clear</button>
+                <button type="button" class="btn" id="logSave">💾 Download</button>
+            </div>
+            <div id="logLines"></div>
+        </details>
+    </main>
+    <div id="banners"></div>
+    <div id="live" aria-live="polite" class="unseen"></div>
+
+    <script src="js/db.js"></script>
+    <script src="js/lab.js"></script>
+    <script src="js/install.js"></script>
+    <script src="js/launch.js"></script>
+    <script src="js/window.js"></script>
+    <script src="js/offline.js"></script>
+    <script src="js/webpush.js"></script>
+    <script src="js/background.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/device.js"></script>
+    <script src="js/hardware.js"></script>
+    <script src="js/media.js"></script>
+    <script>Lab.start();</script>
+</body>
+</html>

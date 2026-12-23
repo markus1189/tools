@@ -1,0 +1,1 @@
+2 Read by the worker from the app cache

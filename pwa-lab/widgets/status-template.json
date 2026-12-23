@@ -1,0 +1,15 @@
+{
+  "type": "AdaptiveCard",
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "version": "1.5",
+  "body": [
+    { "type": "TextBlock", "text": "Exercised on this device", "wrap": true },
+    { "type": "TextBlock", "text": "${count}", "size": "ExtraLarge", "weight": "Bolder", "spacing": "None" },
+    { "type": "TextBlock", "text": "Last: ${last}", "wrap": true, "spacing": "Small" },
+    { "type": "TextBlock", "text": "Updated ${updated}", "isSubtle": true, "size": "Small", "spacing": "Small" }
+  ],
+  "actions": [
+    { "type": "Action.Execute", "title": "Refresh", "verb": "refresh" },
+    { "type": "Action.Execute", "title": "Open the lab", "verb": "open" }
+  ]
+}

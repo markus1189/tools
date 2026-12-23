@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="The page behind the + button when PWA Lab runs in a window with tabs">
+    <meta name="theme-color" content="#0a0a0a">
+    <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+    <title>Second tab · PWA Lab</title>
+    <style>
+        :root { color-scheme: dark; }
+        body { margin: 0; background: #0a0a0a; color: #e5e5e5; font: 16px/1.5 system-ui, sans-serif; }
+        main { max-width: 56ch; margin: 0 auto; padding: 16px; }
+        .back-link { color: #888; text-decoration: none; font-size: .9rem; }
+        .back-link:hover { color: #f97316; }
+        a { color: #f97316; }
+        h1 { letter-spacing: -.02em; margin: 20px 0 8px; }
+        code { color: #f97316; }
+    </style>
+</head>
+<body>
+    <main>
+        <a class="back-link" href="./">&larr; PWA Lab</a>
+        <h1>Second tab</h1>
+        <p id="text"></p>
+        <p><a href="./tab.html" target="_blank">Open another one</a></p>
+    </main>
+    <script>
+        const tabbed = matchMedia('(display-mode: tabbed)');
+        const draw = () => {
+            document.getElementById('text').textContent = tabbed.matches
+                ? 'This app window has its own tabs. PWA Lab stays pinned on the left, and the + button opens this page.'
+                : 'In an app window with tabs, the + button opens this page. This window has no app tabs: only ChromeOS shows them by default.';
+        };
+        tabbed.addEventListener('change', draw);
+        draw();
+    </script>
+</body>
+</html>

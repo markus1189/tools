@@ -1,0 +1,28 @@
+{
+  "id": "/tools/pwa-lab-satellite/",
+  "start_url": "./",
+  "scope": "./",
+  "lang": "en",
+  "dir": "ltr",
+  "name": "Lab Satellite",
+  "short_name": "Satellite",
+  "description": "The small second app of PWA Lab, with the settings that one app can’t have at the same time.",
+  "name_localized": { "de": "Labor-Satellit" },
+  "short_name_localized": { "de": "Satellit" },
+  "display": "minimal-ui",
+  "theme_color": "#0a0a0a",
+  "background_color": "#0a0a0a",
+  "categories": ["developer", "utilities"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "share_target": {
+    "action": "./",
+    "method": "GET",
+    "enctype": "application/x-www-form-urlencoded",
+    "params": { "title": "title", "text": "text", "url": "url" }
+  },
+  "launch_handler": { "client_mode": ["focus-existing", "auto"] }
+}

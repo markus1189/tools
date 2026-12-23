@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="The small second app of PWA Lab: reduced browser bar, share target without a service worker, and a window that keeps its state">
+    <meta name="theme-color" content="#0a0a0a">
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <title>Lab Satellite</title>
+    <script>
+        // file:// can't load a manifest; the link would only add a console error there.
+        if (location.protocol.startsWith('http')) {
+            const link = document.createElement('link');
+            link.rel = 'manifest';
+            link.href = 'manifest.webmanifest';
+            document.head.append(link);
+        }
+    </script>
+    <style>
+        :root { color-scheme: dark; --sky: #38bdf8; --muted: #9a9a9a; --border: #2a2a2a; }
+        * { box-sizing: border-box; margin: 0; }
+        body { background: #0a0a0a; color: #e5e5e5; font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+        main { max-width: 640px; margin: 0 auto; padding: 16px 16px 48px; }
+        a { color: var(--sky); }
+        :focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
+        .back-link { color: #888; text-decoration: none; font-size: .9rem; }
+        .back-link:hover { color: #f97316; }
+        h1 { font-size: 2rem; letter-spacing: -.03em; line-height: 1.1; margin: 20px 0 8px; }
+        h2 { font-size: 1.15rem; margin: 32px 0 4px; }
+        p { max-width: 60ch; }
+        .muted { color: var(--muted); }
+        .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+        .btn, input { background: #1e1e1e; color: #e5e5e5; border: 1px solid var(--border); border-radius: 10px; font: inherit; min-height: 44px; padding: 8px 14px; }
+        .btn { cursor: pointer; text-decoration: none; transition: transform .1s; }
+        .btn:hover { border-color: var(--sky); }
+        .btn:active { transform: scale(.95); }
+        input { flex: 1 1 200px; min-width: 0; }
+        ul { padding-left: 1.2em; margin-top: 8px; font: .85rem/1.6 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+        ul:empty { display: none; }
+        @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+    </style>
+</head>
+<body>
+    <main>
+        <a class="back-link" href="../pwa-lab/">&larr; PWA Lab</a>
+        <h1>Lab Satellite</h1>
+        <p class="muted">A second app beside PWA Lab. An app has one window style, one share target and one way to be started again; this one shows the others. It has no service worker and stores nothing.</p>
+
+        <h2>It keeps its state</h2>
+        <p>Count something, type something, then start the installed app again. PWA Lab would load its page again; this window only comes to the front.</p>
+        <div class="row">
+            <button type="button" class="btn" id="count">Count: 0</button>
+            <input type="text" id="typed" aria-label="Any text" placeholder="Type anything">
+        </div>
+        <p class="muted" id="loaded" style="margin-top:12px"></p>
+        <ul id="launches" aria-live="polite"></ul>
+
+        <h2>It takes shares by address</h2>
+        <p>Text and links from the share sheet arrive in the address, so no worker is needed. That also sends them to the web server of this site, so try it with something harmless. Files can’t come this way.</p>
+        <ul id="shares" aria-live="polite"></ul>
+
+        <h2>Its window</h2>
+        <p id="mode"></p>
+
+        <h2>Links open the app</h2>
+        <p>PWA Lab lies outside this app. With PWA Lab installed, this ordinary link can open its window instead of a tab.</p>
+        <div class="row"><a class="btn" href="../pwa-lab/?from=link" target="_blank" rel="noopener">Open PWA Lab</a></div>
+    </main>
+    <script>
+        const $ = id => document.getElementById(id);
+        const now = () => new Date().toLocaleTimeString('en-GB');
+        const add = (list, text) => {
+            const li = document.createElement('li');
+            li.textContent = `${now()}  ${text}`;
+            $(list).append(li);
+        };
+
+        let count = 0;
+        $('count').addEventListener('click', () => { $('count').textContent = `Count: ${++count}`; });
+        $('loaded').textContent = `This page was loaded once, at ${now()}.`;
+
+        function readShare(url) {
+            const parts = ['title', 'text', 'url'].map(k => url.searchParams.get(k)).filter(Boolean);
+            if (parts.length) add('shares', parts.join(' · '));
+        }
+
+        const first = location.href;
+        readShare(new URL(first));
+        if (location.search && location.protocol.startsWith('http')) history.replaceState(null, '', './');
+
+        let launches = 0;
+        window.launchQueue?.setConsumer(params => {
+            if (!params.targetURL) return;
+            const target = new URL(params.targetURL);
+            launches++;
+            add('launches', launches === 1 ? 'Started' : `Started again, still counting at ${count}: ${target.pathname.split('/').pop()}${target.search || 'no parameters'}`);
+            // The first launch also loaded the page, so its share has been read above.
+            if (launches > 1 || target.href !== first) readShare(target);
+        });
+
+        const modes = ['minimal-ui', 'standalone', 'window-controls-overlay', 'fullscreen', 'browser'];
+        const showMode = () => {
+            // In an installed iOS app only navigator.standalone tells the truth.
+            const mode = navigator.standalone ? 'standalone' : modes.find(m => matchMedia(`(display-mode: ${m})`).matches);
+            $('mode').textContent = {
+                'minimal-ui': 'Display mode minimal-ui: an app window with a small bar for back and reload.',
+                browser: 'This is a browser tab. Installed, the app asks for minimal-ui: an app window with a small bar for back and reload.'
+            }[mode] ?? `Display mode ${mode}. The app asked for minimal-ui, this system chose something else.`;
+        };
+        for (const m of modes) matchMedia(`(display-mode: ${m})`).addEventListener('change', showMode);
+        showMode();
+    </script>
+</body>
+</html>

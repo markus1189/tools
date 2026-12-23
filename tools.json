@@ -132,6 +132,13 @@
       "description": "Shared shopping list without accounts: send a link or QR code and shop together live, end-to-end encrypted over public Nostr relays, works offline, sorts by store section, imports and exports text, CSV and JSON (German UI)",
       "icon": "shopping-cart",
       "dateAdded": "2026-12-23"
+    },
+    {
+      "id": "pwa-lab/index",
+      "title": "PWA Lab",
+      "description": "Runs every web app feature on the device in front of you and records which ones really worked: install, launch, window, offline, background, push, storage, USB, Bluetooth, HID, serial, NFC, MIDI, camera, graphics and more",
+      "icon": "flask-conical",
+      "dateAdded": "2026-12-23"
     }
   ]
 }

@@ -1,0 +1,126 @@
+{
+  "id": "/tools/pwa-lab/",
+  "start_url": "./",
+  "scope": "./",
+  "lang": "en",
+  "dir": "ltr",
+  "name": "PWA Lab",
+  "short_name": "PWA Lab",
+  "description": "Try every web app feature on your own device and keep a record of the ones that really ran.",
+  "name_localized": { "de": "PWA-Labor" },
+  "short_name_localized": { "de": "PWA-Labor" },
+  "description_localized": { "de": "Jede Web-App-Funktion auf dem eigenen Gerät ausprobieren und festhalten, welche wirklich lief." },
+  "display": "standalone",
+  "display_override": ["tabbed", "window-controls-overlay", "standalone"],
+  "tab_strip": {
+    "home_tab": {
+      "scope_patterns": [
+        { "pathname": "/tools/pwa-lab/" },
+        { "pathname": "/tools/pwa-lab/index.html" }
+      ]
+    },
+    "new_tab_button": { "url": "./tab.html" }
+  },
+  "orientation": "any",
+  "theme_color": "#0a0a0a",
+  "background_color": "#0a0a0a",
+  "categories": ["developer", "utilities", "education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/monochrome-512.png", "sizes": "512x512", "type": "image/png", "purpose": "monochrome" }
+  ],
+  "screenshots": [
+    { "src": "screenshots/wide-1.png", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "All features with their state on this device" },
+    { "src": "screenshots/wide-2.png", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "A feature with its demo and the evidence that it ran" },
+    { "src": "screenshots/narrow-1.png", "sizes": "720x1280", "type": "image/png", "form_factor": "narrow", "label": "The feature list on a phone" },
+    { "src": "screenshots/narrow-2.png", "sizes": "720x1280", "type": "image/png", "form_factor": "narrow", "label": "A demo on a phone" }
+  ],
+  "shortcuts": [
+    {
+      "name": "New note",
+      "short_name": "Note",
+      "name_localized": { "de": "Neue Notiz" },
+      "short_name_localized": { "de": "Notiz" },
+      "description": "Write a note and save it as a .pwalab file",
+      "url": "./?from=shortcut-note#note-taking",
+      "icons": [{ "src": "icons/shortcut-note-96.png", "sizes": "96x96", "type": "image/png" }]
+    },
+    {
+      "name": "Inbox",
+      "name_localized": { "de": "Eingang" },
+      "description": "Everything other apps have sent here",
+      "url": "./?from=shortcut-inbox#inbox",
+      "icons": [{ "src": "icons/shortcut-inbox-96.png", "sizes": "96x96", "type": "image/png" }]
+    },
+    {
+      "name": "Notifications",
+      "name_localized": { "de": "Mitteilungen" },
+      "description": "Send yourself a test notification",
+      "url": "./?from=shortcut-notifications#notifications",
+      "icons": [{ "src": "icons/shortcut-notify-96.png", "sizes": "96x96", "type": "image/png" }]
+    },
+    {
+      "name": "Overlay title bar",
+      "short_name": "Title bar",
+      "name_localized": { "de": "Eigene Titelleiste" },
+      "short_name_localized": { "de": "Titelleiste" },
+      "description": "Draw into the title bar of the app window",
+      "url": "./?from=shortcut-overlay#window-controls-overlay",
+      "icons": [{ "src": "icons/shortcut-window-96.png", "sizes": "96x96", "type": "image/png" }]
+    }
+  ],
+  "share_target": {
+    "action": "./share",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
+      "files": [
+        { "name": "files", "accept": ["image/*", "text/plain", "text/markdown", "application/pdf", ".txt", ".md", ".pdf", ".pwalab"] }
+      ]
+    }
+  },
+  "file_handlers": [
+    {
+      "action": "./?from=file",
+      "name": "PWA Lab note",
+      "accept": { "application/vnd.pwalab.note+json": [".pwalab"] },
+      "launch_type": "single-client"
+    }
+  ],
+  "protocol_handlers": [
+    { "protocol": "web+pwalab", "url": "./?from=protocol#uri=%s" }
+  ],
+  "launch_handler": { "client_mode": ["navigate-existing", "auto"] },
+  "note_taking": { "new_note_url": "./?from=note" },
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "manifest.webmanifest",
+      "id": "https://markus1189.github.io/tools/pwa-lab/"
+    }
+  ],
+  "prefer_related_applications": false,
+  "widgets": [
+    {
+      "name": "PWA Lab status",
+      "description": "How many features ran on this device, updated by the service worker",
+      "tag": "pwa-lab-status",
+      "template": "pwa-lab-status",
+      "ms_ac_template": "widgets/status-template.json",
+      "data": "widgets/status-data.json",
+      "type": "application/json",
+      "auth": false,
+      "update": 3600,
+      "multiple": false,
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }],
+      "screenshots": [{ "src": "screenshots/widget-600x400.png", "sizes": "600x400", "label": "The status widget" }]
+    }
+  ]
+}

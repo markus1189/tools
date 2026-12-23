@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0a0a0a">
+    <title>Offline · PWA Lab</title>
+    <style>
+        :root { color-scheme: dark; }
+        body {
+            margin: 0; min-height: 100vh; min-height: 100dvh; box-sizing: border-box; display: grid; align-content: center; gap: 16px;
+            padding: 24px; max-width: 520px; margin-inline: auto;
+            background: #0a0a0a; color: #e5e5e5; font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+        h1, p { margin: 0; }
+        h1 { font-size: 2rem; line-height: 1.15; letter-spacing: -.02em; }
+        p { color: #9a9a9a; }
+        code { color: #e5e5e5; overflow-wrap: anywhere; }
+        div { display: flex; flex-wrap: wrap; gap: 8px; }
+        a, button {
+            font: inherit; min-height: 44px; box-sizing: border-box; padding: 8px 14px; border-radius: 10px;
+            border: 1px solid #2a2a2a; background: #1e1e1e; color: #e5e5e5; text-decoration: none; cursor: pointer;
+        }
+        a { background: #f97316; border-color: #f97316; color: #1a0a00; font-weight: 600; }
+        a:active, button:active { transform: scale(.95); }
+        :focus-visible { outline: 2px solid #f97316; outline-offset: 2px; }
+    </style>
+</head>
+<body>
+    <h1>This page needs a network</h1>
+    <p id="why">PWA Lab shows this page for an address it has not stored while there is no network.</p>
+    <div>
+        <a id="home" href="./">Open PWA Lab</a>
+        <button type="button" id="again">Try again</button>
+    </div>
+    <script>
+        // The worker shows this file under any URL inside the app, so './' may point into a folder.
+        const worker = navigator.serviceWorker?.controller?.scriptURL;
+        if (worker) document.getElementById('home').href = new URL('./', worker).href;
+        document.getElementById('again').addEventListener('click', () => location.reload());
+        if (!location.pathname.endsWith('/offline.html')) {
+            const address = document.createElement('code');
+            address.textContent = location.pathname;
+            document.getElementById('why').replaceChildren('No copy of ', address, ' is stored on this device. The lab itself works offline.');
+            addEventListener('online', () => location.reload());
+        }
+    </script>
+</body>
+</html>

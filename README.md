@@ -22,6 +22,7 @@ A personal collection of self-contained web-based tools, hosted at **[markus1189
 - **Schiffe versenken** - Two-phone Battleship over WebRTC: join by QR code or 4-letter code, drag-and-rotate fleet placement, quick 8×8 or classic 10×10 board, sounds and haptics, rematches with a running score, sealed fleets checked at the end, survives reloads and dropped connections
 - **Solitaire** - Seven solitaire games in one offline page: Klondike, Spider, FreeCell, Pyramid, TriPeaks, Golf and Yukon, with numbered and solver-checked deals, hints, unlimited undo, statistics, English and German, and device-to-device sync by code; built from TypeScript sources kept outside this repo
 - **Einkaufszettel** - Shared shopping list without accounts (German UI): send a link or QR code and shop together live, end-to-end encrypted over public Nostr relays, works offline, sorts by store section, imports and exports text, CSV and JSON; lives in its own directory so that its service worker only covers itself, built from sources kept outside this repo
+- **PWA Lab** - Runs every web app feature on the device in front of you and records which ones really worked, with evidence and a Markdown report for comparing devices: install, launch, window, offline, background, push, storage, USB, Bluetooth, HID, serial, NFC, MIDI, camera, graphics and more; a small satellite app beside it (`pwa-lab-satellite/`) shows the display and launch modes one install cannot combine
 
 ## Tech Stack
 
