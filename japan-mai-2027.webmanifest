@@ -1,0 +1,17 @@
+{
+  "id": "japan-mai-2027.html",
+  "name": "Japan im Mai",
+  "short_name": "Japan im Mai",
+  "lang": "de",
+  "start_url": "japan-mai-2027.html",
+  "scope": "japan-mai-2027.html",
+  "display": "standalone",
+  "launch_handler": { "client_mode": "navigate-existing" },
+  "background_color": "#FFFDFD",
+  "theme_color": "#FFFDFD",
+  "icons": [
+    { "src": "japan-mai-2027-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "japan-mai-2027-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "japan-mai-2027-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
