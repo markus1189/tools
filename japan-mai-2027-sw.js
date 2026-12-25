@@ -1,6 +1,7 @@
 // Built by work/package.sh. This file is public: nothing about the trip may be written in here.
 const PAGE = './japan-mai-2027.html';
-const PAGE_SHA = 'e4b869e8bb8209390e03947c98819b52f8de3aad2a8846754d5acd6f1b7dd9e2';
+const PAGE_SHA = '399181422f67a686e81150de66a9f3b3fe99c1bca7a9a4d16ef327f05b0b39b8';
+const BUILD = 'da624cb69ea3';
 const CDN = [
   [
     "https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.3.0/index.min.css",
@@ -62,6 +63,8 @@ self.addEventListener('activate', e => e.waitUntil(caches.keys()
   .then(ks => Promise.all(ks.filter(k => k.startsWith(PREFIX) && ![PAGES, LIBS, PHOTOS].includes(k)).map(k => caches.delete(k))))
   .then(() => self.clients.claim())));
 
+self.addEventListener('message', e => { if (e.data === 'build') e.ports[0].postMessage(BUILD); });
+
 const cached = async (key, names) => {
   for (const n of names) {
     const hit = await caches.match(key, { cacheName: n, ignoreVary: true });
@@ -74,7 +77,8 @@ self.addEventListener('fetch', e => {
   if (r.mode === 'navigate') {
     if (u.origin === location.origin && u.pathname === new URL(PAGE, location).pathname)
       e.respondWith(cached(PAGE, [PAGES]).then(hit => hit || fetch(PAGE, { cache: 'no-cache' })));
-  } else if (HOSTS.includes(u.hostname)) {
+  } else if (HOSTS.includes(u.hostname) && r.cache !== 'no-cache') {
+    // no-cache = the page filling PHOTOS. Answered here, that row of requests would keep a new worker waiting.
     e.respondWith(cached(r.url, [LIBS, PHOTOS]).then(hit => hit || fetch(r)));
   }
 });
