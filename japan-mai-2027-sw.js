@@ -1,7 +1,7 @@
 // Built by work/package.sh. This file is public: nothing about the trip may be written in here.
 const PAGE = './japan-mai-2027.html';
-const PAGE_SHA = '0464a224410efc44bcbb1450b1ea601121c2ea4a750f3e09fb302f67c6af1b08';
-const BUILD = '0535dc0faa58';
+const PAGE_SHA = '14622405d4ef856776052a624101c1fe0928de0371ef7fd3e6a05c5b2c9a6a93';
+const BUILD = '0dac3e56a851';
 const CDN = [
   [
     "https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.3.0/index.min.css",
