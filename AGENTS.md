@@ -120,6 +120,7 @@ Some tools have complex state management or architecture requiring detailed docs
 
 - **routine-builder.html**: See `docs/routine-builder.md` for state machine, audio system, sets/pyramid progression logic
 - **einkaufszettel/**: Build output, never edit here. Source, tests and deploy script: `~/repos/projects/einkaufszettel`
+- **solitaire/, solitaire.html** (redirect): Build output, never edit here. Source, tests and `publish.sh`: `~/repos/projects/solitaire`
 - **bedjet-bluetooth-control.html**: See `docs/BEDJET_PROTOCOL.md` for the BLE protocol; the official app's decompiled code wins over other sources. Its `bedjet-codec`/`bedjet-sim` scripts are the reference for the native app: after changing them, run `node scripts/gen-fixtures.mjs` and `./gradlew :protocol:test` in `~/repos/projects/jetcommand` (both inside its `nix develop`)
 
 ## Tests

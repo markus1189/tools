@@ -169,7 +169,7 @@
     // ---- background fetch
     const canFetch = onRegistration('backgroundFetch');
     // Other tools of this site, several times over: big enough to watch, without adding a big file to the repository.
-    const TOOLS = ['bedjet-bluetooth-control', 'einkaufszettel/index', 'solitaire', 'dorfromantik-sakura-score', 'exercise-timer'];
+    const TOOLS = ['bedjet-bluetooth-control', 'einkaufszettel/index', 'solitaire/index', 'dorfromantik-sakura-score', 'exercise-timer'];
     const DOWNLOADS = [1, 2, 3, 4, 5].flatMap(copy => TOOLS.map(tool => `../${tool}.html?copy=${copy}`));
     // Only for the bar. As downloadTotal it would have to be exact: Chrome aborts a download that gets bigger.
     const ABOUT = 4.6e6;

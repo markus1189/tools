@@ -120,11 +120,12 @@
       "dateUpdated": "2026-12-07"
     },
     {
-      "id": "solitaire",
+      "id": "solitaire/index",
       "title": "Solitaire",
-      "description": "Seven solitaire games in one offline page: Klondike, Spider, FreeCell, Pyramid, TriPeaks, Golf and Yukon, with numbered and solver-checked deals, hints, unlimited undo, statistics, English and German, and device-to-device sync by code",
+      "description": "Seven solitaire games in one offline page: Klondike, Spider, FreeCell, Pyramid, TriPeaks, Golf and Yukon, with numbered and solver-checked deals, hints, a rewind to the last winnable position, one-handed layout, statistics, English and German, and device-to-device sync by code; installs as an app",
       "icon": "spade",
-      "dateAdded": "2026-12-19"
+      "dateAdded": "2026-12-19",
+      "dateUpdated": "2026-12-26"
     },
     {
       "id": "einkaufszettel/index",
